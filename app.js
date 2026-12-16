@@ -1071,6 +1071,57 @@ function adminCard(title, lines) {
   return card;
 }
 
+// ============================================
+// ADMIN EXPANDABLE RECORD COMPONENT
+// ============================================
+
+function createAdminAccordion(title, subtitle = "") {
+
+    const details = document.createElement("details");
+    details.className = "admin-accordion";
+
+    const summary = document.createElement("summary");
+    summary.className = "admin-accordion-heading";
+
+    const headingGroup = document.createElement("span");
+    headingGroup.className = "admin-accordion-heading-group";
+
+    const heading = createElement(
+        "span",
+        title,
+        "admin-accordion-title"
+    );
+
+    const description = createElement(
+        "small",
+        subtitle,
+        "admin-accordion-description"
+    );
+
+    const arrow = createElement(
+        "span",
+        "+",
+        "admin-accordion-arrow"
+    );
+
+    headingGroup.append(heading, description);
+    summary.append(headingGroup, arrow);
+
+    const body = document.createElement("div");
+    body.className = "admin-accordion-body";
+
+    details.append(summary, body);
+
+    details.addEventListener("toggle", () => {
+        arrow.textContent = details.open ? "−" : "+";
+    });
+
+    return {
+        details,
+        body
+    };
+}
+
 function csvDownload(filename, rows) {
   if (!rows || !rows.length) {
     $("adminExportMessage").textContent = "There are no records to export.";
