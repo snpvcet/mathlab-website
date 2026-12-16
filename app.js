@@ -1142,8 +1142,7 @@ function csvDownload(filename, rows) {
   $("adminExportMessage").textContent = `${filename} downloaded.`;
 }
 
-
-function renderAdminRecentActivity(studentById, courseById, user) {
+function renderAdminRecentActivity(studentById, courseById) {
   const dashboard = $("adminDashboard");
   if (!dashboard) return;
 
@@ -1159,71 +1158,39 @@ function renderAdminRecentActivity(studentById, courseById, user) {
 
   section.replaceChildren();
 
-  section.appendChild(createElement("h3", "Recent Activity"));
-  section.appendChild(createElement(
+  const heading = createElement("h3", "Recent Activity");
+  const subtitle = createElement(
     "p",
     "Latest registrations, enquiries, enrolments and payments."
-  ));
+  );
 
-  // Search field
-  const search = document.createElement("input");
-  search.type = "search";
-  search.placeholder = "Search student, email or project...";
-  search.setAttribute("aria-label", "Search recent activity");
-  search.style.width = "100%";
-  search.style.margin = "10px 0";
-
-  // Activity category filter
-  const filter = document.createElement("select");
-  filter.setAttribute("aria-label", "Filter activity category");
-  filter.style.width = "100%";
-  filter.style.marginBottom = "10px";
-
-  [
-    ["all", "All Activities"],
-    ["Student Registration", "Registrations"],
-    ["Project Enquiry", "Project Enquiries"],
-    ["Course Enrolment", "Course Enrolments"],
-    ["Payment Activity", "Payments"]
-  ].forEach(([value, label]) => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = label;
-    filter.appendChild(option);
-  });
-
-  // Refresh button
-  const refresh = createElement("button", "Refresh Activity", "btn btn-primary");
-  refresh.type = "button";
-  refresh.style.marginBottom = "15px";
-
-  const results = document.createElement("div");
-  results.id = "adminRecentActivityResults";
-
-  section.append(search, filter, refresh, results);
+  section.append(heading, subtitle);
 
   const activities = [];
 
+  // Student registrations
   adminCache.students.forEach(s => {
     const profile = s.profile || {};
     activities.push({
       type: "Student Registration",
-      detail: ${profile.full_name || "Student"} · ${s.email || ""},
+      detail: `${profile.full_name || "Student"} · ${s.email || ""}`,
       date: s.created_at
     });
   });
 
+  // Project enquiry updates
   adminCache.enquiries.forEach(p => {
     const student = studentById.get(p.student_id) || {};
     const profile = student.profile || {};
 
     activities.push({
       type: "Project Enquiry",
-      detail: ${p.project_title} · ${profile.full_name || student.email || "Student"} · Status: ${p.status || "Unknown"},
+      detail: `${p.project_title} · ${profile.full_name || student.email || "Student"} · Status: ${p.status || "Unknown"}`,
       date: p.updated_at
     });
   });
 
+  // Course enrolments
   adminCache.enrolments.forEach(e => {
     const student = studentById.get(e.student_id) || {};
     const profile = student.profile || {};
@@ -1231,18 +1198,19 @@ function renderAdminRecentActivity(studentById, courseById, user) {
 
     activities.push({
       type: "Course Enrolment",
-      detail: ${profile.full_name || student.email || "Student"} · ${course.title || "Course"} · ${e.status || "Unknown"},
+      detail: `${profile.full_name || student.email || "Student"} · ${course.title || "Course"} · ${e.status || "Unknown"}`,
       date: e.enrolled_at
     });
   });
 
+  // Payment activity
   adminCache.payments.forEach(p => {
     const student = studentById.get(p.student_id) || {};
     const profile = student.profile || {};
 
     activities.push({
       type: "Payment Activity",
-      detail: ${profile.full_name || student.email || "Student"} · ₹${(Number(p.amount || 0) / 100).toFixed(2)} · ${p.status || "Unknown"},
+      detail: `${profile.full_name || student.email || "Student"} · ₹${(Number(p.amount || 0) / 100).toFixed(2)} · ${p.status || "Unknown"}`,
       date: p.created_at
     });
   });
@@ -1251,71 +1219,28 @@ function renderAdminRecentActivity(studentById, courseById, user) {
     new Date(b.date || 0) - new Date(a.date || 0)
   );
 
-  function displayActivities() {
-    results.replaceChildren();
+  const latest = activities.slice(0, 12);
 
-    const query = search.value.trim().toLowerCase();
-    const category = filter.value;
-
-    const filtered = activities.filter(activity => {
-      const matchesCategory =
-        category === "all" || activity.type === category;
-
-      const matchesSearch =
-        ${activity.type} ${activity.detail}.toLowerCase().includes(query);
-
-      return matchesCategory && matchesSearch;
-    });
-
-    const latest = filtered.slice(0, 12);
-
-    if (!latest.length) {
-      results.appendChild(createElement("p", "No matching activities found."));
-      return;
-    }
-
-    latest.forEach(activity => {
-      const item = document.createElement("article");
-      item.className = "admin-activity-item";
-
-      item.append(
-        createElement("strong", activity.type),
-        createElement("p", activity.detail),
-        createElement(
-          "small",
-          activity.date ? formatDate(activity.date) : "Date unavailable"
-        )
-      );
-
-      results.appendChild(item);
-    });
-
-    const count = createElement(
-      "small",
-      Showing ${latest.length} of ${filtered.length} matching activities.
-    );
-
-    results.appendChild(count);
+  if (!latest.length) {
+    section.appendChild(createElement("p", "No recent activity available."));
+    return;
   }
 
-  search.addEventListener("input", displayActivities);
-  filter.addEventListener("change", displayActivities);
+  latest.forEach(activity => {
+    const item = document.createElement("article");
+    item.className = "admin-activity-item";
 
-  refresh.addEventListener("click", async () => {
-    refresh.disabled = true;
-    refresh.textContent = "Refreshing...";
+    const title = createElement("strong", activity.type);
+    const detail = createElement("p", activity.detail);
+    const date = createElement(
+      "small",
+      activity.date ? formatDate(activity.date) : "Date unavailable"
+    );
 
-    try {
-      await loadAdminPortal(user);
-    } finally {
-      refresh.disabled = false;
-      refresh.textContent = "Refresh Activity";
-    }
+    item.append(title, detail, date);
+    section.appendChild(item);
   });
-
-  displayActivities();
 }
-
 
 async function loadAdminPortal(user) {
   const msg = $("adminPortalMessage");
@@ -1350,8 +1275,8 @@ async function loadAdminPortal(user) {
     .reduce((sum,p)=>sum + Number(p.amount||0),0)/100;
   $("adminCourseCount").textContent = adminCache.courses.filter(c=>c.is_published).length;
   $("adminProjectCount").textContent = adminCache.catalogue.filter(p=>p.is_active).length;
-  $("adminRevenue").textContent = ₹${revenue.toFixed(2)};
-  $("adminRevenueDetail").textContent = ₹${revenue.toFixed(2)};
+  $("adminRevenue").textContent = `₹${revenue.toFixed(2)}`;
+  $("adminRevenueDetail").textContent = `₹${revenue.toFixed(2)}`;
   $("adminSuccessfulPayments").textContent = adminCache.payments.filter(p=>(p.status||"").toLowerCase()==="success").length;
   $("adminPendingPayments").textContent = adminCache.payments.filter(p=>["created","pending","authorized"].includes((p.status||"").toLowerCase())).length;
 
@@ -1363,7 +1288,7 @@ async function loadAdminPortal(user) {
   renderAdminResources(courseById,studentById);
   renderAdminPayments(studentById);
 
-renderAdminRecentActivity(studentById, courseById, user);
+renderAdminRecentActivity(studentById, courseById);
   populateResourceCourses();
   populateResearchAreas();
   if (msg) msg.textContent = "All management modules loaded.";
