@@ -204,7 +204,8 @@ async function routeDashboard(user) {
   $("adminDashboard").classList.add("hidden");
 
   message("Verifying account permissions...");
-
+// Hide public homepage after successful login
+document.body.classList.add("mathlab-authenticated");
   const { data: isAdmin, error } =
     await supabaseClient.rpc("is_mathlab_admin");
 
@@ -753,7 +754,8 @@ $("logoutBtn").addEventListener("click", async () => {
 
   $("dashboard").classList.add("hidden");
   $("adminDashboard").classList.add("hidden");
-
+document.body.classList.remove("mathlab-authenticated");
+window.scrollTo({ top: 0, behavior: "smooth" });
   message("You have been logged out.");
 
 });
@@ -771,7 +773,8 @@ $("adminLogoutBtn").addEventListener("click", async () => {
 
   $("adminDashboard").classList.add("hidden");
   $("dashboard").classList.add("hidden");
-
+document.body.classList.remove("mathlab-authenticated");
+window.scrollTo({ top: 0, behavior: "smooth" });
   message("Admin logged out successfully.");
 
 });
