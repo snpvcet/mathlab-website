@@ -1,0 +1,653 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="MATHLAB provides postgraduate mathematics research mentoring and computational project guidance.">
+  <title>MATHLAB | Mathematical Research & Project Consultancy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="/">
+    <span class="brand-mark">∑</span>
+    <span>
+      <b>MATHLAB</b>
+      <small>MATHEMATICAL RESEARCH & PROJECT CONSULTANCY</small>
+    </span>
+  </a>
+
+  <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
+
+  <nav id="nav">
+    <a href="#about">About</a>
+    <a href="#areas">Research Areas</a>
+    <a href="#projects">Projects</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+    <a class="nav-login" href="#student">Student Login</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">LEARN · RESEARCH · DEVELOP · VALIDATE</p>
+    <h1>Your Journey Towards <span>Mathematical Research</span> Starts Here.</h1>
+    <p class="hero-lead">
+      Structured research mentoring and computational project guidance
+      for M.Sc. Mathematics and M.Sc. Applied Mathematics students across India.
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#projects">Explore Project Areas</a>
+      <a class="btn btn-outline" href="#student">Student Login / Register</a>
+    </div>
+
+    <p class="small-note">
+      Learn the mathematics. Understand the method. Build and validate your own work.
+    </p>
+  </div>
+
+  <div class="hero-art" aria-label="Mathematical formula illustration">
+    <div class="formula-card">
+      <span class="formula-label">NUMERICAL ANALYSIS</span>
+      <strong>‖e<sub>n</sub>‖ → 0</strong>
+      <i>Convergence · Stability · Accuracy</i>
+    </div>
+
+    <div class="formula-orbit">∫ &nbsp; ∂ &nbsp; Σ &nbsp; λ</div>
+
+    <div class="formula-card secondary">
+      <span class="formula-label">COMPUTATIONAL MATHEMATICS</span>
+      <strong>Ax = b</strong>
+      <i>Model · Compute · Verify</i>
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip">
+  <span>Postgraduate Mathematics</span>
+  <span>Numerical Methods</span>
+  <span>MATLAB & Python</span>
+  <span>Research Mentoring</span>
+</section>
+
+<!-- ABOUT SECTION -->
+<section class="section" id="about">
+  <div class="section-heading">
+    <p class="eyebrow">ABOUT MATHLAB</p>
+    <h2>Mathematics made understandable. Research made structured.</h2>
+    <p>
+      MATHLAB is an online academic mentoring initiative focused on helping
+      postgraduate students understand mathematical concepts, develop research
+      skills and validate computational results.
+    </p>
+  </div>
+
+  <div class="three-cards">
+    <article class="info-card">
+      <div class="icon">∑</div>
+      <h3>Mathematical Foundations</h3>
+      <p>Build confidence in definitions, theorems, derivations, proofs and mathematical modelling.</p>
+    </article>
+
+    <article class="info-card">
+      <div class="icon">⌘</div>
+      <h3>Computational Skills</h3>
+      <p>Learn to implement numerical methods using MATLAB and Python and interpret results.</p>
+    </article>
+
+    <article class="info-card">
+      <div class="icon">✓</div>
+      <h3>Research Practice</h3>
+      <p>Learn literature review, problem formulation, validation, reproducibility and academic presentation.</p>
+    </article>
+  </div>
+</section>
+
+<!-- RESEARCH AREAS -->
+<section class="section section-tint" id="areas">
+  <div class="section-heading">
+    <p class="eyebrow">RESEARCH AREAS</p>
+    <h2>Explore your mathematical interests</h2>
+    <p>
+      Our initial focus is numerical and computational mathematics,
+      with additional postgraduate subject areas planned.
+    </p>
+  </div>
+
+  <div class="area-grid">
+    <div>Numerical Analysis</div>
+    <div>Differential Equations</div>
+    <div>Computational Mathematics</div>
+    <div>Real & Functional Analysis</div>
+    <div>Abstract Algebra & Number Theory</div>
+    <div>Operations Research</div>
+    <div>Mathematical Modelling</div>
+    <div>MATLAB & Python</div>
+  </div>
+</section>
+
+<!-- PROJECT CATALOGUE -->
+<section class="section" id="projects">
+  <div class="section-heading">
+    <p class="eyebrow">PROJECT CATALOGUE</p>
+    <h2>Start with a research direction</h2>
+    <p>
+      These are sample learning and research directions. Final topics should
+      be refined to match your university requirements, background and available time.
+    </p>
+  </div>
+
+  <div class="project-grid">
+    <article class="project-card">
+      <span class="tag">NA01 · NUMERICAL ANALYSIS</span>
+      <h3>Iterative Methods for Nonlinear Equations</h3>
+      <p>Study convergence order, error behaviour and possible improvements to classical iterative schemes.</p>
+      <a href="#student">Enquire about this area →</a>
+    </article>
+
+    <article class="project-card">
+      <span class="tag">NA02 · BOUNDARY VALUE PROBLEMS</span>
+      <h3>Finite Difference Methods for Boundary Value Problems</h3>
+      <p>Develop a discretisation, examine consistency and stability, and investigate convergence numerically.</p>
+      <a href="#student">Enquire about this area →</a>
+    </article>
+
+    <article class="project-card">
+      <span class="tag">CM03 · COMPUTATION</span>
+      <h3>Adaptive Step-Size Methods for ODEs</h3>
+      <p>Compare accuracy and computational effort for numerical solutions of ordinary differential equations.</p>
+      <a href="#student">Enquire about this area →</a>
+    </article>
+
+    <article class="project-card">
+      <span class="tag">LA04 · LINEAR ALGEBRA</span>
+      <h3>Convergence of Jacobi and Gauss–Seidel Methods</h3>
+      <p>Explore matrix conditions, iterative behaviour and practical numerical examples.</p>
+      <a href="#student">Enquire about this area →</a>
+    </article>
+  </div>
+
+  <p class="disclaimer">
+    MATHLAB provides teaching, mentoring and review. Students are responsible
+    for understanding, authoring and complying with their institution's
+    academic rules for assessed work.
+  </p>
+</section>
+
+<!-- SERVICES -->
+<section class="section section-dark" id="services">
+  <div class="section-heading light">
+    <p class="eyebrow">HOW WE CAN HELP</p>
+    <h2>Support at every learning stage</h2>
+    <p>Choose guidance that fits your current project stage.</p>
+  </div>
+
+  <div class="three-cards">
+    <article class="service-card">
+      <h3>Research Consultation</h3>
+      <p>Topic selection, research questions, scope and methodology discussion.</p>
+      <a href="#student">Request a session →</a>
+    </article>
+
+    <article class="service-card">
+      <h3>Mathematical & Proof Guidance</h3>
+      <p>Concept explanations, derivations, theorem understanding and convergence analysis.</p>
+      <a href="#student">Request guidance →</a>
+    </article>
+
+    <article class="service-card">
+      <h3>MATLAB & Python Mentoring</h3>
+      <p>Algorithm development, debugging, numerical experiments and result interpretation.</p>
+      <a href="#student">Request support →</a>
+    </article>
+  </div>
+</section>
+
+<!-- STUDENT LOGIN AND REGISTRATION -->
+<section class="section student-section" id="student">
+  <div class="student-intro">
+    <p class="eyebrow">STUDENT PORTAL</p>
+    <h2>Your project journey, organised.</h2>
+    <p>
+      Create an account or sign in to view your student dashboard.
+      The portal will show your profile, project status and payment records
+      once your account is configured.
+    </p>
+    <ul>
+      <li>Student profile and project interest</li>
+      <li>Mentoring progress updates</li>
+      <li>Payment status and receipts</li>
+    </ul>
+  </div>
+
+  <div class="auth-panel">
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Login</button>
+      <button class="tab" data-tab="register">Register</button>
+    </div>
+
+    <form id="loginForm">
+      <label>Email
+        <input type="email" id="loginEmail" required autocomplete="email">
+      </label>
+
+      <label>Password
+        <input type="password" id="loginPassword" required autocomplete="current-password">
+      </label>
+
+      <button class="btn btn-primary full" type="submit">Login to Dashboard</button>
+    </form>
+
+    <form id="registerForm" class="hidden">
+      <label>Full name
+        <input id="regName" required maxlength="100">
+      </label>
+
+      <label>Email
+        <input type="email" id="regEmail" required autocomplete="email">
+      </label>
+
+      <label>Mobile number
+        <input id="regPhone" type="tel" maxlength="20">
+      </label>
+
+      <label>Degree
+        <select id="regDegree">
+          <option>M.Sc. Mathematics</option>
+          <option>M.Sc. Applied Mathematics</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label>University / College
+        <input id="regUniversity" maxlength="150">
+      </label>
+
+      <label>Research interest
+        <select id="regInterest">
+          <option>Numerical Analysis</option>
+          <option>Differential Equations</option>
+          <option>Computational Mathematics</option>
+          <option>Real / Functional Analysis</option>
+          <option>Abstract Algebra / Number Theory</option>
+          <option>Operations Research</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label>Create password
+        <input id="regPassword" type="password" minlength="8" required autocomplete="new-password">
+      </label>
+
+      <label class="consent">
+        <input type="checkbox" required>
+        I agree to the Privacy Policy and understand that MATHLAB provides
+        academic mentoring, not ready-made assessed submissions.
+      </label>
+
+      <button class="btn btn-primary full" type="submit">Create Student Account</button>
+    </form>
+
+    <p id="authMessage" class="message" role="status"></p>
+  </div>
+</section>
+
+<!-- STUDENT DASHBOARD -->
+<section class="section dashboard-section hidden" id="dashboard">
+
+  <div class="dashboard-top">
+    <div>
+      <p class="eyebrow">STUDENT AREA</p>
+      <h2>Welcome, <span id="studentName">Student</span></h2>
+      <p id="studentEmail" class="muted"></p>
+    </div>
+
+    <button id="logoutBtn" class="btn btn-outline">Log out</button>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="dash-card">
+      <h3>My Profile</h3>
+      <p id="profileDetails">Your profile details will appear here.</p>
+    </article>
+
+    <article class="dash-card">
+      <h3>Project Progress</h3>
+      <p id="projectDetails">No project has been assigned yet. Contact MATHLAB to discuss your research direction.</p>
+    </article>
+
+    <article class="dash-card">
+      <h3>Payments</h3>
+      <p id="paymentDetails">Payment history will appear here after a verified payment.</p>
+    </article>
+  </div>
+
+  <!-- EDIT PROFILE -->
+  <div class="payment-box" id="editProfile">
+    <h3>Edit My Profile</h3>
+    <p>Update your personal and academic information.</p>
+
+    <form id="profileForm">
+
+      <label>Full Name
+        <input type="text" id="editName" maxlength="100" required>
+      </label>
+
+      <label>Mobile Number
+        <input type="tel" id="editPhone" maxlength="20">
+      </label>
+
+      <label>Degree
+        <select id="editDegree" required>
+          <option>M.Sc. Mathematics</option>
+          <option>M.Sc. Applied Mathematics</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label>University / College
+        <input type="text" id="editUniversity" maxlength="150">
+      </label>
+
+      <label>Research Interest
+        <select id="editInterest">
+          <option>Numerical Analysis</option>
+          <option>Differential Equations</option>
+          <option>Computational Mathematics</option>
+          <option>Real / Functional Analysis</option>
+          <option>Abstract Algebra / Number Theory</option>
+          <option>Operations Research</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <button type="submit" class="btn btn-primary">Save Profile Changes</button>
+
+      <p id="profileMessage" class="message" role="status"></p>
+    </form>
+  </div>
+
+  <!-- PROJECT ENQUIRY -->
+  <div class="payment-box" id="projectEnquiry">
+    <h3>Submit a Project Enquiry</h3>
+    <p>Tell us about your mathematical research interests.</p>
+
+    <form id="projectEnquiryForm">
+
+      <label>Project Title / Proposed Topic
+        <input type="text" id="enquiryTitle" maxlength="200"
+               placeholder="Enter your proposed project topic" required>
+      </label>
+
+      <label>Degree
+        <select id="enquiryDegree" required>
+          <option value="">Select your degree</option>
+          <option>M.Sc. Mathematics</option>
+          <option>M.Sc. Applied Mathematics</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label>Research Area
+        <select id="enquiryArea" required>
+          <option value="">Select research area</option>
+          <option>Numerical Analysis</option>
+          <option>Differential Equations</option>
+          <option>Computational Mathematics</option>
+          <option>Real / Functional Analysis</option>
+          <option>Abstract Algebra / Number Theory</option>
+          <option>Operations Research</option>
+          <option>Mathematical Modelling</option>
+          <option>Other</option>
+        </select>
+      </label>
+
+      <label>Programming Language
+        <select id="enquiryLanguage">
+          <option value="">Select if applicable</option>
+          <option>MATLAB</option>
+          <option>Python</option>
+          <option>MATLAB and Python</option>
+          <option>None</option>
+        </select>
+      </label>
+
+      <label>Project Description
+        <textarea id="enquiryDescription" rows="4" maxlength="3000"
+                  placeholder="Briefly explain your project requirements..." required></textarea>
+      </label>
+
+      <button type="submit" class="btn btn-primary">Submit Project Enquiry</button>
+
+      <p id="enquiryMessage" class="message" role="status"></p>
+    </form>
+  </div>
+
+  <!-- PAYMENT -->
+  <div class="payment-box">
+    <div>
+      <h3>Make a mentoring payment</h3>
+      <p>Select a service after confirming its scope and fee with MATHLAB.</p>
+    </div>
+
+    <div class="pay-controls">
+      <select id="serviceSelect">
+        <option value="consultation">Research consultation</option>
+        <option value="mentoring">Project mentoring session</option>
+        <option value="computational">MATLAB / Python mentoring</option>
+      </select>
+
+      <button class="btn btn-primary" id="payBtn">Continue to payment</button>
+    </div>
+
+    <p class="tiny muted">
+      Payments will only work after Razorpay credentials and server-side payment verification are configured.
+    </p>
+  </div>
+
+
+  <div class="payment-box" id="studentCourseCatalogue">
+    <h3>Available Courses</h3>
+    <p>Explore published MATHLAB courses and request enrolment.</p>
+    <div id="studentCourseList">Loading available courses...</div>
+  </div>
+  <div class="payment-box" id="studentProjectCatalogue">
+    <h3>Available Research Projects</h3>
+    <p>Browse project topics published by MATHLAB.</p>
+    <div id="studentAvailableProjects">Loading project catalogue...</div>
+  </div>
+  <div class="payment-box">
+    <h3>My Course Learning Resources</h3>
+    <div id="studentLearningResources">Your approved course resources will appear here.</div>
+  </div>
+</section>
+
+<!-- ===================================== -->
+<!-- MATHLAB ADMIN DASHBOARD - NEW SECTION -->
+<!-- ===================================== -->
+
+<section class="section dashboard-section hidden" id="adminDashboard">
+  <div class="dashboard-top">
+    <div><p class="eyebrow">MATHLAB ADMINISTRATION</p><h2>Admin Management Portal</h2>
+    <p class="muted">Manage students, courses, projects, enrolments, resources, payments and reports.</p></div>
+    <button type="button" id="adminLogoutBtn" class="btn btn-outline">Admin Logout</button>
+  </div>
+
+  <div class="dashboard-grid">
+    <article class="dash-card"><h3>Total Students</h3><p id="adminTotalStudents">0</p></article>
+    <article class="dash-card"><h3>Total Enquiries</h3><p id="adminTotalEnquiries">0</p></article>
+    <article class="dash-card"><h3>Pending Enquiries</h3><p id="adminPendingEnquiries">0</p></article>
+    <article class="dash-card"><h3>Published Courses</h3><p id="adminCourseCount">0</p></article>
+    <article class="dash-card"><h3>Active Projects</h3><p id="adminProjectCount">0</p></article>
+    <article class="dash-card"><h3>Successful Revenue</h3><p id="adminRevenue">₹0.00</p></article>
+  </div>
+
+  <div class="admin-nav">
+    <button type="button" class="btn btn-outline admin-tab active" data-panel="adminStudentsPanel">Students</button>
+    <button type="button" class="btn btn-outline admin-tab" data-panel="adminCoursesPanel">Courses</button>
+    <button type="button" class="btn btn-outline admin-tab" data-panel="adminProjectsPanel">Projects</button>
+    <button type="button" class="btn btn-outline admin-tab" data-panel="adminEnrolmentsPanel">Enrolments</button>
+    <button type="button" class="btn btn-outline admin-tab" data-panel="adminResourcesPanel">Resources</button>
+    <button type="button" class="btn btn-outline admin-tab" data-panel="adminPaymentsPanel">Payments</button>
+    <button type="button" class="btn btn-outline admin-tab" data-panel="adminReportsPanel">Reports</button>
+  </div>
+  <p id="adminPortalMessage" class="message" role="status"></p>
+  <p id="adminEnquiryMessage" class="message" role="status"></p>
+
+  <div class="payment-box admin-panel" id="adminStudentsPanel">
+    <h3>Student Management & Project Enquiries</h3>
+    <div class="admin-filters">
+      <input id="adminStudentSearch" type="search" placeholder="Search student name or email">
+      <select id="adminStatusFilter"><option value="">All enquiry statuses</option><option>Enquiry received</option><option>Under Review</option><option>In Progress</option><option>On Hold</option><option>Completed</option><option>Rejected</option></select>
+      <select id="adminAreaFilter"><option value="">All research areas</option></select>
+    </div>
+    <div id="adminStudentList"></div>
+    <h3>Project Enquiries</h3>
+    <div id="adminEnquiryList">Loading enquiries...</div>
+  </div>
+
+  <div class="payment-box admin-panel hidden" id="adminCoursesPanel">
+    <h3>Add / Edit Course</h3>
+    <form id="adminCourseForm" class="admin-form">
+      <input type="hidden" id="courseId">
+      <label>Course title<input id="courseTitle" maxlength="200" required></label>
+      <label>Subject<input id="courseSubject"></label>
+      <label>Description<textarea id="courseDescription" rows="3"></textarea></label>
+      <label>Syllabus<textarea id="courseSyllabus" rows="4"></textarea></label>
+      <label>Duration<input id="courseDuration" placeholder="e.g. 8 weeks"></label>
+      <label>Level<select id="courseLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+      <label>Fee (INR)<input id="courseFee" type="number" min="0" step="0.01" value="0" required></label>
+      <label>Delivery<select id="courseDelivery"><option value="mathlab">Direct MATHLAB resources</option><option value="moodle">Moodle LMS</option><option value="external">External LMS</option><option value="hybrid">Hybrid</option></select></label>
+      <label>External LMS URL<input id="courseExternalUrl" type="url" placeholder="https://..."></label>
+      <label class="check-label"><input id="coursePublish" type="checkbox"> Publish for students</label>
+      <button class="btn btn-primary" type="submit">Save Course</button>
+      <button class="btn btn-outline" type="button" id="courseCancelEdit">Clear Form</button>
+    </form>
+    <p id="adminCourseMessage" class="message" role="status"></p>
+    <h3>Course Catalogue</h3><div id="adminCourseList"></div>
+  </div>
+
+  <div class="payment-box admin-panel hidden" id="adminProjectsPanel">
+    <h3>Add / Edit Project Title</h3>
+    <form id="adminProjectForm" class="admin-form">
+      <input type="hidden" id="catalogProjectId">
+      <label>Project title<input id="catalogProjectTitle" required maxlength="200"></label>
+      <label>Research area<input id="catalogProjectArea" required></label>
+      <label>Description<textarea id="catalogProjectDescription" rows="3"></textarea></label>
+      <label class="check-label"><input id="catalogProjectActive" type="checkbox" checked> Available to students</label>
+      <button type="submit" class="btn btn-primary">Save Project</button>
+      <button type="button" class="btn btn-outline" id="projectCancelEdit">Clear Form</button>
+    </form>
+    <p id="adminProjectMessage" class="message" role="status"></p>
+    <div id="adminCatalogueList"></div>
+  </div>
+
+  <div class="payment-box admin-panel hidden" id="adminEnrolmentsPanel">
+    <h3>Course Enrolments</h3><p>Approve pending enrolments to grant access to course resources.</p>
+    <div id="adminEnrolmentList"></div>
+  </div>
+
+  <div class="payment-box admin-panel hidden" id="adminResourcesPanel">
+    <h3>Add Learning Resource</h3>
+    <form id="adminResourceForm" class="admin-form">
+      <label>Course<select id="resourceCourse" required><option value="">Select course</option></select></label>
+      <label>Resource title<input id="resourceTitle" required></label>
+      <label>Resource type<select id="resourceType"><option value="video">Video</option><option value="pdf">PDF</option><option value="notes">Notes</option><option value="assignment">Assignment</option><option value="link">External link</option></select></label>
+      <label>Resource URL<input id="resourceUrl" type="url" required placeholder="https://..."></label>
+      <label>Description<textarea id="resourceDescription" rows="2"></textarea></label>
+      <label>Display order<input id="resourceOrder" type="number" value="0"></label>
+      <button class="btn btn-primary" type="submit">Add Resource</button>
+    </form>
+    <p id="adminResourceMessage" class="message" role="status"></p>
+    <div id="adminResourceList"></div>
+  </div>
+
+  <div class="payment-box admin-panel hidden" id="adminPaymentsPanel">
+    <h3>Payment & Revenue Overview</h3>
+    <div class="dashboard-grid">
+      <article class="dash-card"><h3>Successful Payments</h3><p id="adminSuccessfulPayments">0</p></article>
+      <article class="dash-card"><h3>Pending Payments</h3><p id="adminPendingPayments">0</p></article>
+      <article class="dash-card"><h3>Total Revenue</h3><p id="adminRevenueDetail">₹0.00</p></article>
+    </div>
+    <div id="adminPaymentList"></div>
+  </div>
+
+  <div class="payment-box admin-panel hidden" id="adminReportsPanel">
+    <h3>Reports & Excel Exports</h3>
+    <p>Download CSV files that open directly in Microsoft Excel.</p>
+    <div class="admin-export-actions">
+      <button class="btn btn-primary" data-export="students">Export Students</button>
+      <button class="btn btn-primary" data-export="projects">Export Enquiries</button>
+      <button class="btn btn-primary" data-export="catalog">Export Project Catalogue</button>
+      <button class="btn btn-primary" data-export="courses">Export Courses</button>
+      <button class="btn btn-primary" data-export="enrolments">Export Enrolments</button>
+      <button class="btn btn-primary" data-export="payments">Export Payments</button>
+    </div>
+    <p id="adminExportMessage" class="message" role="status"></p>
+  </div>
+</section>
+
+<!-- CONTACT SECTION -->
+<section class="section contact-section" id="contact">
+  <div>
+    <p class="eyebrow">CONTACT</p>
+    <h2>Let's discuss your research goals.</h2>
+    <p>
+      Send an enquiry with your degree, subject area and project timeline.
+      We will help you identify a suitable mentoring path.
+    </p>
+  </div>
+
+  <div class="contact-card">
+    <p>
+      <b>Email</b><br>
+      <a href="mailto:hello@mathlab.example">Replace with your business email</a>
+    </p>
+
+    <p>
+      <b>Service area</b><br>
+      Online mentoring across India
+    </p>
+
+    <p>
+      <b>Working model</b><br>
+      By appointment · Online sessions
+    </p>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <a class="brand footer-brand" href="#">
+    <span class="brand-mark">∑</span>
+    <span>
+      <b>MATHLAB</b>
+      <small>LEARN · RESEARCH · DEVELOP · VALIDATE</small>
+    </span>
+  </a>
+
+  <p>© <span id="year"></span> MATHLAB. All rights reserved.</p>
+
+  <p class="footer-links">
+    <a href="/privacy.html">Privacy</a>
+    <a href="/terms.html">Terms</a>
+    <a href="/academic-integrity.html">Academic Integrity</a>
+  </p>
+</footer>
+
+<script src="/app.js"></script>
+
+</body>
+</html>
