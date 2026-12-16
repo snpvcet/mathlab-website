@@ -133,3 +133,35 @@
         font-size: 15px;
     }
 }
+
+/* =========================================
+   MATHLAB AUTHENTICATED DASHBOARD VIEW
+========================================= */
+
+/* Hide all public homepage sections after login */
+body.mathlab-authenticated main > section:not(#dashboard):not(#adminDashboard) {
+    display: none !important;
+}
+
+/* Hide public navigation after login */
+body.mathlab-authenticated #nav,
+body.mathlab-authenticated #menuToggle {
+    display: none !important;
+}
+
+/* Hide public footer after login */
+body.mathlab-authenticated footer {
+    display: none !important;
+}
+
+/* Keep the MATHLAB brand visible */
+body.mathlab-authenticated .site-header {
+    justify-content: space-between;
+}
+
+/* Dashboard occupies the available page width */
+body.mathlab-authenticated #dashboard,
+body.mathlab-authenticated #adminDashboard {
+    display: block;
+    min-height: 80vh;
+}
