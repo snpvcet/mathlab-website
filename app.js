@@ -1142,7 +1142,8 @@ function csvDownload(filename, rows) {
   $("adminExportMessage").textContent = `${filename} downloaded.`;
 }
 
-function renderAdminRecentActivity(studentById, courseById) {
+
+function renderAdminRecentActivity(studentById, courseById, user) {
   const dashboard = $("adminDashboard");
   if (!dashboard) return;
 
@@ -1158,17 +1159,51 @@ function renderAdminRecentActivity(studentById, courseById) {
 
   section.replaceChildren();
 
-  const heading = createElement("h3", "Recent Activity");
-  const subtitle = createElement(
+  section.appendChild(createElement("h3", "Recent Activity"));
+  section.appendChild(createElement(
     "p",
     "Latest registrations, enquiries, enrolments and payments."
-  );
+  ));
 
-  section.append(heading, subtitle);
+  // Search field
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Search student, email or project...";
+  search.setAttribute("aria-label", "Search recent activity");
+  search.style.width = "100%";
+  search.style.margin = "10px 0";
+
+  // Activity category filter
+  const filter = document.createElement("select");
+  filter.setAttribute("aria-label", "Filter activity category");
+  filter.style.width = "100%";
+  filter.style.marginBottom = "10px";
+
+  [
+    ["all", "All Activities"],
+    ["Student Registration", "Registrations"],
+    ["Project Enquiry", "Project Enquiries"],
+    ["Course Enrolment", "Course Enrolments"],
+    ["Payment Activity", "Payments"]
+  ].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    filter.appendChild(option);
+  });
+
+  // Refresh button
+  const refresh = createElement("button", "Refresh Activity", "btn btn-primary");
+  refresh.type = "button";
+  refresh.style.marginBottom = "15px";
+
+  const results = document.createElement("div");
+  results.id = "adminRecentActivityResults";
+
+  section.append(search, filter, refresh, results);
 
   const activities = [];
 
-  // Student registrations
   adminCache.students.forEach(s => {
     const profile = s.profile || {};
     activities.push({
@@ -1178,7 +1213,6 @@ function renderAdminRecentActivity(studentById, courseById) {
     });
   });
 
-  // Project enquiry updates
   adminCache.enquiries.forEach(p => {
     const student = studentById.get(p.student_id) || {};
     const profile = student.profile || {};
@@ -1190,7 +1224,6 @@ function renderAdminRecentActivity(studentById, courseById) {
     });
   });
 
-  // Course enrolments
   adminCache.enrolments.forEach(e => {
     const student = studentById.get(e.student_id) || {};
     const profile = student.profile || {};
@@ -1203,7 +1236,6 @@ function renderAdminRecentActivity(studentById, courseById) {
     });
   });
 
-  // Payment activity
   adminCache.payments.forEach(p => {
     const student = studentById.get(p.student_id) || {};
     const profile = student.profile || {};
@@ -1219,28 +1251,71 @@ function renderAdminRecentActivity(studentById, courseById) {
     new Date(b.date || 0) - new Date(a.date || 0)
   );
 
-  const latest = activities.slice(0, 12);
+  function displayActivities() {
+    results.replaceChildren();
 
-  if (!latest.length) {
-    section.appendChild(createElement("p", "No recent activity available."));
-    return;
-  }
+    const query = search.value.trim().toLowerCase();
+    const category = filter.value;
 
-  latest.forEach(activity => {
-    const item = document.createElement("article");
-    item.className = "admin-activity-item";
+    const filtered = activities.filter(activity => {
+      const matchesCategory =
+        category === "all" || activity.type === category;
 
-    const title = createElement("strong", activity.type);
-    const detail = createElement("p", activity.detail);
-    const date = createElement(
+      const matchesSearch =
+        `${activity.type} ${activity.detail}`.toLowerCase().includes(query);
+
+      return matchesCategory && matchesSearch;
+    });
+
+    const latest = filtered.slice(0, 12);
+
+    if (!latest.length) {
+      results.appendChild(createElement("p", "No matching activities found."));
+      return;
+    }
+
+    latest.forEach(activity => {
+      const item = document.createElement("article");
+      item.className = "admin-activity-item";
+
+      item.append(
+        createElement("strong", activity.type),
+        createElement("p", activity.detail),
+        createElement(
+          "small",
+          activity.date ? formatDate(activity.date) : "Date unavailable"
+        )
+      );
+
+      results.appendChild(item);
+    });
+
+    const count = createElement(
       "small",
-      activity.date ? formatDate(activity.date) : "Date unavailable"
+      `Showing ${latest.length} of ${filtered.length} matching activities.`
     );
 
-    item.append(title, detail, date);
-    section.appendChild(item);
+    results.appendChild(count);
+  }
+
+  search.addEventListener("input", displayActivities);
+  filter.addEventListener("change", displayActivities);
+
+  refresh.addEventListener("click", async () => {
+    refresh.disabled = true;
+    refresh.textContent = "Refreshing...";
+
+    try {
+      await loadAdminPortal(user);
+    } finally {
+      refresh.disabled = false;
+      refresh.textContent = "Refresh Activity";
+    }
   });
+
+  displayActivities();
 }
+
 
 async function loadAdminPortal(user) {
   const msg = $("adminPortalMessage");
