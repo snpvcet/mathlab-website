@@ -31,3 +31,105 @@
   .admin-form,.admin-filters{grid-template-columns:1fr}
   .admin-nav .btn,.admin-export-actions .btn{width:100%}
 }
+
+/* =========================================
+   MATHLAB STUDENT DASHBOARD ACCORDIONS
+========================================= */
+
+#dashboard .student-accordion {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin: 14px 0;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+#dashboard .student-accordion-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+#dashboard .student-accordion-heading::-webkit-details-marker {
+    display: none;
+}
+
+#dashboard .student-accordion-heading:hover {
+    background: #f8fafc;
+}
+
+#dashboard .student-accordion-heading-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+#dashboard .student-accordion-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #172554;
+}
+
+#dashboard .student-accordion-description {
+    font-size: 13px;
+    color: #64748b;
+}
+
+#dashboard .student-accordion-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+#dashboard .student-accordion[open] {
+    border-color: #93c5fd;
+}
+
+#dashboard .student-accordion[open]
+.student-accordion-heading {
+    background: #eff6ff;
+}
+
+#dashboard .student-accordion-body {
+    padding: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#dashboard .student-accordion-body > .payment-box {
+    margin: 0;
+    box-shadow: none;
+    border: 0;
+    padding: 0;
+}
+
+#dashboard .open-profile-editor {
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+
+    #dashboard .student-accordion-heading {
+        padding: 15px;
+    }
+
+    #dashboard .student-accordion-body {
+        padding: 13px;
+    }
+
+    #dashboard .student-accordion-title {
+        font-size: 15px;
+    }
+}
