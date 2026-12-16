@@ -1363,7 +1363,7 @@ async function loadAdminPortal(user) {
   renderAdminResources(courseById,studentById);
   renderAdminPayments(studentById);
 
-renderAdminRecentActivity(studentById, courseById);
+renderAdminRecentActivity(studentById, courseById, user);
   populateResourceCourses();
   populateResearchAreas();
   if (msg) msg.textContent = "All management modules loaded.";
