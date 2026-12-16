@@ -165,3 +165,107 @@ body.mathlab-authenticated #adminDashboard {
     display: block;
     min-height: 80vh;
 }
+
+/* =========================================
+   MATHLAB ADMIN EXPANDABLE RECORDS
+========================================= */
+
+#adminDashboard .admin-accordion {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    margin: 14px 0;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+#adminDashboard .admin-accordion-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+}
+
+#adminDashboard .admin-accordion-heading::-webkit-details-marker {
+    display: none;
+}
+
+#adminDashboard .admin-accordion-heading:hover {
+    background: #f8fafc;
+}
+
+#adminDashboard .admin-accordion-heading-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+#adminDashboard .admin-accordion-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #172554;
+}
+
+#adminDashboard .admin-accordion-description {
+    font-size: 13px;
+    color: #64748b;
+    overflow-wrap: anywhere;
+}
+
+#adminDashboard .admin-accordion-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+#adminDashboard .admin-accordion[open] {
+    border-color: #93c5fd;
+}
+
+#adminDashboard .admin-accordion[open]
+.admin-accordion-heading {
+    background: #eff6ff;
+}
+
+#adminDashboard .admin-accordion-body {
+    padding: 18px;
+    border-top: 1px solid #e2e8f0;
+}
+
+#adminDashboard .admin-accordion-body p {
+    margin: 8px 0;
+    overflow-wrap: anywhere;
+}
+
+#adminDashboard .admin-accordion-body select {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    margin: 10px 0;
+}
+
+@media (max-width: 600px) {
+    #adminDashboard .admin-accordion-heading {
+        padding: 15px;
+    }
+
+    #adminDashboard .admin-accordion-body {
+        padding: 13px;
+    }
+
+    #adminDashboard .admin-accordion-title {
+        font-size: 15px;
+    }
+}
