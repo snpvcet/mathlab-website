@@ -1192,56 +1192,417 @@ async function loadAdminPortal(user) {
   if (msg) msg.textContent = "All management modules loaded.";
 }
 
+
 function renderAdminStudents() {
-  const host=$("adminStudentList"); host.replaceChildren();
-  const q=($("adminStudentSearch").value||"").toLowerCase();
-  const rows=adminCache.students.filter(s=>{
-    const p=s.profile||{};
-    return `${p.full_name||""} ${s.email||""}`.toLowerCase().includes(q);
-  });
-  if(!rows.length){host.textContent="No matching students.";return;}
-  rows.forEach(s=>{
-    const p=s.profile||{};
-    const card=adminCard(p.full_name||"Student",[
-      `Email: ${safeText(s.email)}`,`Mobile: ${safeText(p.phone)}`,
-      `Degree: ${safeText(p.degree)}`,`College: ${safeText(p.university)}`,
-      `Research interest: ${safeText(p.interest)}`,
-      `Registered: ${formatDate(s.created_at)}`,`Student ID: ${s.user_id}`
-    ]);
-    host.appendChild(card);
-  });
+
+    const host = $("adminStudentList");
+    host.replaceChildren();
+
+    const q = ($("adminStudentSearch").value || "").toLowerCase();
+
+    const rows = adminCache.students.filter(s => {
+
+        const p = s.profile || {};
+
+        return `${p.full_name || ""} ${s.email || ""}`
+            .toLowerCase()
+            .includes(q);
+
+    });
+
+    if (!rows.length) {
+        host.textContent = "No matching students.";
+        return;
+    }
+
+    rows.forEach(s => {
+
+        const p = s.profile || {};
+
+        const name = p.full_name || "Student";
+        const email = s.email || "Email unavailable";
+
+        const accordion = createAdminAccordion(
+            name,
+            email + " · " + (p.degree || "Degree not specified")
+        );
+
+        const details = [
+
+            `Email: ${safeText(s.email)}`,
+            `Mobile: ${safeText(p.phone)}`,
+            `Degree: ${safeText(p.degree)}`,
+            `College: ${safeText(p.university)}`,
+            `Research interest: ${safeText(p.interest)}`,
+            `Registered: ${formatDate(s.created_at)}`,
+            `Student ID: ${s.user_id}`
+
+        ];
+
+        details.forEach(line => {
+            accordion.body.appendChild(
+                createElement("p", line)
+            );
+        });
+
+        host.appendChild(accordion.details);
+
+    });
+
+}
+
+
+
+function renderAdminEnquiries(studentMap) {
+
+    const host = $("adminEnquiryList");
+    host.replaceChildren();
+
+    const statusFilter = $("adminStatusFilter").value;
+    const areaFilter = $("adminAreaFilter").value;
+
+    const filtered = adminCache.enquiries.filter(p =>
+        (!statusFilter || p.status === statusFilter) &&
+        (!areaFilter || p.research_area === areaFilter)
+    );
+
+    if (!filtered.length) {
+        host.textContent =
+            "No enquiries match the selected filters.";
+        return;
+    }
+
+    filtered.forEach((p, i) => {
+
+        const student = studentMap.get(p.student_id) || {};
+        const profile = student.profile || {};
+
+        const studentName =
+            profile.full_name || "Student";
+
+        const studentEmail =
+            student.email || "Email unavailable";
+
+        const accordion = createAdminAccordion(
+            `Enquiry ${i + 1}: ${p.project_title}`,
+            `${studentName} · ${studentEmail} · ${p.status || "Enquiry received"}`
+        );
+
+        const details = [
+
+            `Student: ${safeText(studentName)}`,
+            `Email: ${safeText(studentEmail)}`,
+            `Degree: ${safeText(p.degree || profile.degree)}`,
+            `College: ${safeText(profile.university)}`,
+            `Research area: ${safeText(p.research_area)}`,
+            `Programming: ${safeText(p.programming_language)}`,
+            `Description: ${safeText(p.description)}`,
+            `Updated: ${formatDate(p.updated_at)}`
+
+        ];
+
+        details.forEach(line => {
+            accordion.body.appendChild(
+                createElement("p", line)
+            );
+        });
+
+        // Status selection
+
+        const statusHeading = createElement(
+            "h4",
+            "Update Project Status"
+        );
+
+        const select = document.createElement("select");
+
+        const statuses = [
+            "Enquiry received",
+            "Under Review",
+            "In Progress",
+            "On Hold",
+            "Completed",
+            "Rejected"
+        ];
+
+        const currentStatus =
+            p.status || "Enquiry received";
+
+        statuses.forEach(value => {
+
+            const option = document.createElement("option");
+
+            option.value = value;
+            option.textContent = value;
+            option.selected = value === currentStatus;
+
+            select.appendChild(option);
+
+        });
+
+        // Update button
+
+        const button = createElement(
+            "button",
+            "Update Status",
+            "btn btn-primary"
+        );
+
+        button.type = "button";
+
+        const note = createElement("p", "");
+
+        button.addEventListener("click", async () => {
+
+            button.disabled = true;
+            button.textContent = "Updating...";
+
+            const newStatus = select.value;
+
+            const { error } = await supabaseClient
+                .from("student_projects")
+                .update({
+                    status: newStatus,
+                    updated_at: new Date().toISOString()
+                })
+                .eq("id", p.id);
+
+            if (error) {
+
+                note.textContent =
+                    "Update failed: " + error.message;
+
+                note.style.color = "#b42318";
+
+            } else {
+
+                p.status = newStatus;
+                p.updated_at = new Date().toISOString();
+
+                note.textContent =
+                    "Project status updated successfully.";
+
+                note.style.color = "green";
+
+                // Update the enquiry heading
+                const subtitle =
+                    accordion.details.querySelector(
+                        ".admin-accordion-description"
+                    );
+
+                if (subtitle) {
+                    subtitle.textContent =
+                        `${studentName} · ${studentEmail} · ${newStatus}`;
+                }
+
+                // Update pending enquiry count
+                const pending = adminCache.enquiries.filter(x =>
+                    !["Completed", "Rejected"].includes(
+                        (x.status || "").toLowerCase() === "completed"
+                            ? "Completed"
+                            : (x.status || "").toLowerCase() === "rejected"
+                                ? "Rejected"
+                                : ""
+                    )
+                ).length;
+
+                $("adminPendingEnquiries").textContent = pending;
+
+            }
+
+            button.disabled = false;
+            button.textContent = "Update Status";
+
+        });
+
+        accordion.body.append(
+            statusHeading,
+            select,
+            button,
+            note
+        );
+
+        host.appendChild(accordion.details);
+
+    });
+
 }
 
 function renderAdminEnquiries(studentMap) {
-  const host=$("adminEnquiryList"); host.replaceChildren();
-  const status=$("adminStatusFilter").value, area=$("adminAreaFilter").value;
-  const filtered=adminCache.enquiries.filter(p=>(!status||p.status===status)&&(!area||p.research_area===area));
-  if(!filtered.length){host.textContent="No enquiries match the selected filters.";return;}
-  filtered.forEach((p,i)=>{
-    const s=studentMap.get(p.student_id)||{}, profile=s.profile||{};
-    const card=adminCard(`Enquiry ${i+1}: ${p.project_title}`,[
-      `Student: ${safeText(profile.full_name)}`,`Email: ${safeText(s.email)}`,
-      `Degree: ${safeText(p.degree||profile.degree)}`,`College: ${safeText(profile.university)}`,
-      `Research area: ${safeText(p.research_area)}`,`Programming: ${safeText(p.programming_language)}`,
-      `Description: ${safeText(p.description)}`,`Updated: ${formatDate(p.updated_at)}`
-    ]);
-    const select=document.createElement("select");
-    ["Enquiry received","Under Review","In Progress","On Hold","Completed","Rejected"].forEach(v=>{
-      const o=document.createElement("option");o.value=v;o.textContent=v;o.selected=v===p.status;select.appendChild(o);
+
+    const host = $("adminEnquiryList");
+    host.replaceChildren();
+
+    const statusFilter = $("adminStatusFilter").value;
+    const areaFilter = $("adminAreaFilter").value;
+
+    const filtered = adminCache.enquiries.filter(p =>
+        (!statusFilter || p.status === statusFilter) &&
+        (!areaFilter || p.research_area === areaFilter)
+    );
+
+    if (!filtered.length) {
+        host.textContent =
+            "No enquiries match the selected filters.";
+        return;
+    }
+
+    filtered.forEach((p, i) => {
+
+        const student = studentMap.get(p.student_id) || {};
+        const profile = student.profile || {};
+
+        const studentName =
+            profile.full_name || "Student";
+
+        const studentEmail =
+            student.email || "Email unavailable";
+
+        const accordion = createAdminAccordion(
+            `Enquiry ${i + 1}: ${p.project_title}`,
+            `${studentName} · ${studentEmail} · ${p.status || "Enquiry received"}`
+        );
+
+        const details = [
+
+            `Student: ${safeText(studentName)}`,
+            `Email: ${safeText(studentEmail)}`,
+            `Degree: ${safeText(p.degree || profile.degree)}`,
+            `College: ${safeText(profile.university)}`,
+            `Research area: ${safeText(p.research_area)}`,
+            `Programming: ${safeText(p.programming_language)}`,
+            `Description: ${safeText(p.description)}`,
+            `Updated: ${formatDate(p.updated_at)}`
+
+        ];
+
+        details.forEach(line => {
+            accordion.body.appendChild(
+                createElement("p", line)
+            );
+        });
+
+        // Status selection
+
+        const statusHeading = createElement(
+            "h4",
+            "Update Project Status"
+        );
+
+        const select = document.createElement("select");
+
+        const statuses = [
+            "Enquiry received",
+            "Under Review",
+            "In Progress",
+            "On Hold",
+            "Completed",
+            "Rejected"
+        ];
+
+        const currentStatus =
+            p.status || "Enquiry received";
+
+        statuses.forEach(value => {
+
+            const option = document.createElement("option");
+
+            option.value = value;
+            option.textContent = value;
+            option.selected = value === currentStatus;
+
+            select.appendChild(option);
+
+        });
+
+        // Update button
+
+        const button = createElement(
+            "button",
+            "Update Status",
+            "btn btn-primary"
+        );
+
+        button.type = "button";
+
+        const note = createElement("p", "");
+
+        button.addEventListener("click", async () => {
+
+            button.disabled = true;
+            button.textContent = "Updating...";
+
+            const newStatus = select.value;
+
+            const { error } = await supabaseClient
+                .from("student_projects")
+                .update({
+                    status: newStatus,
+                    updated_at: new Date().toISOString()
+                })
+                .eq("id", p.id);
+
+            if (error) {
+
+                note.textContent =
+                    "Update failed: " + error.message;
+
+                note.style.color = "#b42318";
+
+            } else {
+
+                p.status = newStatus;
+                p.updated_at = new Date().toISOString();
+
+                note.textContent =
+                    "Project status updated successfully.";
+
+                note.style.color = "green";
+
+                // Update the enquiry heading
+                const subtitle =
+                    accordion.details.querySelector(
+                        ".admin-accordion-description"
+                    );
+
+                if (subtitle) {
+                    subtitle.textContent =
+                        `${studentName} · ${studentEmail} · ${newStatus}`;
+                }
+
+                // Update pending enquiry count
+                const pending = adminCache.enquiries.filter(x =>
+                    !["Completed", "Rejected"].includes(
+                        (x.status || "").toLowerCase() === "completed"
+                            ? "Completed"
+                            : (x.status || "").toLowerCase() === "rejected"
+                                ? "Rejected"
+                                : ""
+                    )
+                ).length;
+
+                $("adminPendingEnquiries").textContent = pending;
+
+            }
+
+            button.disabled = false;
+            button.textContent = "Update Status";
+
+        });
+
+        accordion.body.append(
+            statusHeading,
+            select,
+            button,
+            note
+        );
+
+        host.appendChild(accordion.details);
+
     });
-    const btn=createElement("button","Update Status","btn btn-primary");btn.type="button";
-    const note=createElement("p","");
-    btn.addEventListener("click",async()=>{
-      btn.disabled=true;
-      const {error}=await supabaseClient.from("student_projects")
-        .update({status:select.value,updated_at:new Date().toISOString()}).eq("id",p.id);
-      note.textContent=error?error.message:"Status updated.";
-      btn.disabled=false;
-      if(!error){p.status=select.value;$("adminPendingEnquiries").textContent=adminCache.enquiries.filter(x=>!["Completed","Rejected"].includes(x.status)).length;}
-    });
-    card.append(select,btn,note);host.appendChild(card);
-  });
+
 }
+
 
 function renderAdminCourses(){
   const host=$("adminCourseList");host.replaceChildren();
