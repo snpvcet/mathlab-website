@@ -269,3 +269,48 @@ body.mathlab-authenticated #adminDashboard {
         font-size: 15px;
     }
 }
+
+/* MATHLAB RECENT ACTIVITY ENHANCEMENTS */
+
+#adminRecentActivity input,
+#adminRecentActivity select {
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #fff;
+}
+
+#adminRecentActivity .admin-activity-item {
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+}
+
+#adminRecentActivity .admin-activity-item p {
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+
+#adminRecentActivity .admin-activity-item small {
+  color: #64748b;
+}
+
+#adminRecentActivity button {
+  margin-top: 5px;
+}
+
+#adminRecentActivity button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media(max-width:600px) {
+  #adminRecentActivity input,
+  #adminRecentActivity select {
+    width: 100%;
+  }
+}
