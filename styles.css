@@ -314,3 +314,75 @@ body.mathlab-authenticated #adminDashboard {
     width: 100%;
   }
 }
+
+
+
+
+/* MATHLAB RECENT ACTIVITY - EXCEL STYLE TABLE */
+
+#adminRecentActivity .admin-activity-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+#adminRecentActivity .admin-activity-search {
+  flex: 2 1 230px;
+  min-width: 180px;
+}
+
+#adminRecentActivity .admin-activity-filter {
+  flex: 1 1 180px;
+}
+
+#adminRecentActivity .admin-activity-search,
+#adminRecentActivity .admin-activity-filter {
+  padding: 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: white;
+}
+
+#adminRecentActivity .admin-activity-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 12px;
+}
+
+#adminRecentActivity .admin-activity-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+#adminRecentActivity .admin-activity-table th {
+  background: #eaf0f8;
+  color: #172554;
+  text-align: left;
+  padding: 13px 11px;
+  border: 1px solid #d5deea;
+  white-space: nowrap;
+}
+
+#adminRecentActivity .admin-activity-table td {
+  padding: 12px 11px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+#adminRecentActivity .admin-activity-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+#adminRecentActivity .admin-activity-table tbody tr:hover {
+  background: #eff6ff;
+}
+
+#adminRecentActivity .admin-activity-count {
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 13px;
+}
