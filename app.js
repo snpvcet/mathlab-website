@@ -1390,6 +1390,501 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
   if(kind==="payments")file("Payments",adminCache.payments);
 }));
 
+// ============================================
+// MATHLAB - STUDENT DASHBOARD ACCORDION
+// ============================================
+
+(function initStudentDashboardAccordions() {
+
+    const dashboard = document.getElementById("dashboard");
+
+    if (!dashboard) return;
+
+    function makeAccordion(element, title, description, id) {
+
+        if (!element) return null;
+
+        // Avoid creating duplicate accordions
+        if (element.parentElement?.closest("details.student-accordion")) {
+            return element.parentElement.closest("details.student-accordion");
+        }
+
+        const accordion = document.createElement("details");
+        accordion.className = "student-accordion";
+        accordion.id = id;
+
+        const summary = document.createElement("summary");
+        summary.className = "student-accordion-heading";
+
+        const headingContent = document.createElement("span");
+        headingContent.className = "student-accordion-title";
+        headingContent.textContent = title;
+
+        const descriptionText = document.createElement("small");
+        descriptionText.className = "student-accordion-description";
+        descriptionText.textContent = description;
+
+        const arrow = document.createElement("span");
+        arrow.className = "student-accordion-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "+";
+
+        const headingGroup = document.createElement("span");
+        headingGroup.className = "student-accordion-heading-group";
+
+        headingGroup.append(headingContent, descriptionText);
+        summary.append(headingGroup, arrow);
+
+        const body = document.createElement("div");
+        body.className = "student-accordion-body";
+
+        const parent = element.parentNode;
+
+        if (!parent) return null;
+
+        parent.insertBefore(accordion, element);
+
+        accordion.append(summary, body);
+        body.appendChild(element);
+
+        accordion.addEventListener("toggle", () => {
+            arrow.textContent = accordion.open ? "−" : "+";
+        });
+
+        return accordion;
+    }
+
+    // 1. Edit Profile
+    const profileAccordion = makeAccordion(
+        document.getElementById("editProfile"),
+        "Edit My Profile",
+        "Update your personal and academic information.",
+        "studentProfileAccordion"
+    );
+
+    // 2. Project Enquiry
+    makeAccordion(
+        document.getElementById("projectEnquiry"),
+        "Submit a Project Enquiry",
+        "Tell us about your research interests.",
+        "studentEnquiryAccordion"
+    );
+
+    // 3. Mentoring Payment
+    const paymentButton = document.getElementById("payBtn");
+
+    if (paymentButton) {
+        makeAccordion(
+            paymentButton.closest(".payment-box"),
+            "Make a Mentoring Payment",
+            "Select a service and proceed with payment.",
+            "studentPaymentAccordion"
+        );
+    }
+
+    // 4. Available Courses
+    makeAccordion(
+        document.getElementById("studentCourseCatalogue"),
+        "Available Courses",
+        "Explore published MATHLAB courses.",
+        "studentCoursesAccordion"
+    );
+
+    // 5. Available Projects
+    makeAccordion(
+        document.getElementById("studentProjectCatalogue"),
+        "Available Research Projects",
+        "Explore published research topics.",
+        "studentProjectsAccordion"
+    );
+
+    // 6. Learning Resources
+    const resources = document.getElementById("studentLearningResources");
+
+    if (resources) {
+        makeAccordion(
+            resources.closest(".payment-box"),
+            "My Course Learning Resources",
+            "Access your approved videos, notes and assignments.",
+            "studentResourcesAccordion"
+        );
+    }
+
+    // Add an Edit Profile button to the profile summary card
+    const profileDetails = document.getElementById("profileDetails");
+
+    if (profileDetails && profileAccordion) {
+
+        const profileCard = profileDetails.closest(".dash-card");
+
+        if (
+            profileCard &&
+            !profileCard.querySelector(".open-profile-editor")
+        ) {
+
+            const editButton = document.createElement("button");
+
+            editButton.type = "button";
+            editButton.className =
+                "btn btn-outline open-profile-editor";
+
+            editButton.textContent = "Edit Profile";
+
+            editButton.addEventListener("click", () => {
+
+                profileAccordion.open = true;
+
+                profileAccordion.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            });
+
+            profileCard.appendChild(editButton);
+        }
+    }
+
+})();
+
+// ============================================
+// MATHLAB - STUDENT DASHBOARD ACCORDIONS
+// ============================================
+
+(function initStudentDashboardAccordions() {
+
+    const dashboard = document.getElementById("dashboard");
+    if (!dashboard) return;
+
+    function makeAccordion(element, title, description, id) {
+        if (!element) return null;
+
+        const existing = element.closest("details.student-accordion");
+        if (existing) return existing;
+
+        const accordion = document.createElement("details");
+        accordion.className = "student-accordion";
+        accordion.id = id;
+
+        const summary = document.createElement("summary");
+        summary.className = "student-accordion-heading";
+
+        const headingGroup = document.createElement("span");
+        headingGroup.className = "student-accordion-heading-group";
+
+        const heading = document.createElement("span");
+        heading.className = "student-accordion-title";
+        heading.textContent = title;
+
+        const descriptionText = document.createElement("small");
+        descriptionText.className = "student-accordion-description";
+        descriptionText.textContent = description;
+
+        const arrow = document.createElement("span");
+        arrow.className = "student-accordion-arrow";
+        arrow.textContent = "+";
+
+        headingGroup.append(heading, descriptionText);
+        summary.append(headingGroup, arrow);
+
+        const body = document.createElement("div");
+        body.className = "student-accordion-body";
+
+        const parent = element.parentNode;
+        if (!parent) return null;
+
+        parent.insertBefore(accordion, element);
+        accordion.append(summary, body);
+        body.appendChild(element);
+
+        accordion.addEventListener("toggle", () => {
+            arrow.textContent = accordion.open ? "−" : "+";
+        });
+
+        return accordion;
+    }
+
+    // 1. MY PROFILE SUMMARY
+    const profileDetails = document.getElementById("profileDetails");
+    if (profileDetails) {
+        makeAccordion(
+            profileDetails.closest(".dash-card"),
+            "My Profile",
+            "View your personal and academic details.",
+            "studentProfileSummaryAccordion"
+        );
+    }
+
+    // 2. PROJECT PROGRESS SUMMARY
+    const projectDetails = document.getElementById("projectDetails");
+    if (projectDetails) {
+        makeAccordion(
+            projectDetails.closest(".dash-card"),
+            "Project Progress",
+            "Track your submitted project enquiries and status.",
+            "studentProjectProgressAccordion"
+        );
+    }
+
+    // 3. PAYMENT SUMMARY
+    const paymentDetails = document.getElementById("paymentDetails");
+    if (paymentDetails) {
+        makeAccordion(
+            paymentDetails.closest(".dash-card"),
+            "Payments",
+            "View your payment history and status.",
+            "studentPaymentsSummaryAccordion"
+        );
+    }
+
+    // 4. EDIT PROFILE
+    const profileAccordion = makeAccordion(
+        document.getElementById("editProfile"),
+        "Edit My Profile",
+        "Update your personal and academic information.",
+        "studentProfileEditorAccordion"
+    );
+
+    // 5. PROJECT ENQUIRY
+    makeAccordion(
+        document.getElementById("projectEnquiry"),
+        "Submit a Project Enquiry",
+        "Tell us about your research interests.",
+        "studentEnquiryAccordion"
+    );
+
+    // 6. MENTORING PAYMENT
+    const paymentButton = document.getElementById("payBtn");
+    if (paymentButton) {
+        makeAccordion(
+            paymentButton.closest(".payment-box"),
+            "Make a Mentoring Payment",
+            "Select a service and proceed with payment.",
+            "studentPaymentAccordion"
+        );
+    }
+
+    // 7. AVAILABLE COURSES
+    makeAccordion(
+        document.getElementById("studentCourseCatalogue"),
+        "Available Courses",
+        "Explore published MATHLAB courses.",
+        "studentCoursesAccordion"
+    );
+
+    // 8. AVAILABLE RESEARCH PROJECTS
+    makeAccordion(
+        document.getElementById("studentProjectCatalogue"),
+        "Available Research Projects",
+        "Explore published research topics.",
+        "studentProjectsAccordion"
+    );
+
+    // 9. LEARNING RESOURCES
+    const resources = document.getElementById("studentLearningResources");
+    if (resources) {
+        makeAccordion(
+            resources.closest(".payment-box"),
+            "My Course Learning Resources",
+            "Access approved videos, notes and assignments.",
+            "studentResourcesAccordion"
+        );
+    }
+
+    // EDIT PROFILE BUTTON IN PROFILE SUMMARY
+    if (profileDetails && profileAccordion) {
+        const profileCard = profileDetails.closest(".student-accordion-body");
+
+        if (profileCard && !profileCard.querySelector(".open-profile-editor")) {
+            const editButton = document.createElement("button");
+
+            editButton.type = "button";
+            editButton.className = "btn btn-outline open-profile-editor";
+            editButton.textContent = "Edit Profile";
+
+            editButton.addEventListener("click", () => {
+                profileAccordion.open = true;
+                profileAccordion.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+
+            profileCard.appendChild(editButton);
+        }
+    }
+
+})();
+
+// ============================================
+// MATHLAB - STUDENT DASHBOARD ACCORDIONS
+// ============================================
+
+(function initStudentDashboardAccordions() {
+
+    const dashboard = document.getElementById("dashboard");
+    if (!dashboard) return;
+
+    function makeAccordion(element, title, description, id) {
+        if (!element) return null;
+
+        const existing = element.closest("details.student-accordion");
+        if (existing) return existing;
+
+        const accordion = document.createElement("details");
+        accordion.className = "student-accordion";
+        accordion.id = id;
+
+        const summary = document.createElement("summary");
+        summary.className = "student-accordion-heading";
+
+        const headingGroup = document.createElement("span");
+        headingGroup.className = "student-accordion-heading-group";
+
+        const heading = document.createElement("span");
+        heading.className = "student-accordion-title";
+        heading.textContent = title;
+
+        const descriptionText = document.createElement("small");
+        descriptionText.className = "student-accordion-description";
+        descriptionText.textContent = description;
+
+        const arrow = document.createElement("span");
+        arrow.className = "student-accordion-arrow";
+        arrow.textContent = "+";
+
+        headingGroup.append(heading, descriptionText);
+        summary.append(headingGroup, arrow);
+
+        const body = document.createElement("div");
+        body.className = "student-accordion-body";
+
+        const parent = element.parentNode;
+        if (!parent) return null;
+
+        parent.insertBefore(accordion, element);
+        accordion.append(summary, body);
+        body.appendChild(element);
+
+        accordion.addEventListener("toggle", () => {
+            arrow.textContent = accordion.open ? "−" : "+";
+        });
+
+        return accordion;
+    }
+
+    // 1. MY PROFILE SUMMARY
+    const profileDetails = document.getElementById("profileDetails");
+    if (profileDetails) {
+        makeAccordion(
+            profileDetails.closest(".dash-card"),
+            "My Profile",
+            "View your personal and academic details.",
+            "studentProfileSummaryAccordion"
+        );
+    }
+
+    // 2. PROJECT PROGRESS SUMMARY
+    const projectDetails = document.getElementById("projectDetails");
+    if (projectDetails) {
+        makeAccordion(
+            projectDetails.closest(".dash-card"),
+            "Project Progress",
+            "Track your submitted project enquiries and status.",
+            "studentProjectProgressAccordion"
+        );
+    }
+
+    // 3. PAYMENT SUMMARY
+    const paymentDetails = document.getElementById("paymentDetails");
+    if (paymentDetails) {
+        makeAccordion(
+            paymentDetails.closest(".dash-card"),
+            "Payments",
+            "View your payment history and status.",
+            "studentPaymentsSummaryAccordion"
+        );
+    }
+
+    // 4. EDIT PROFILE
+    const profileAccordion = makeAccordion(
+        document.getElementById("editProfile"),
+        "Edit My Profile",
+        "Update your personal and academic information.",
+        "studentProfileEditorAccordion"
+    );
+
+    // 5. PROJECT ENQUIRY
+    makeAccordion(
+        document.getElementById("projectEnquiry"),
+        "Submit a Project Enquiry",
+        "Tell us about your research interests.",
+        "studentEnquiryAccordion"
+    );
+
+    // 6. MENTORING PAYMENT
+    const paymentButton = document.getElementById("payBtn");
+    if (paymentButton) {
+        makeAccordion(
+            paymentButton.closest(".payment-box"),
+            "Make a Mentoring Payment",
+            "Select a service and proceed with payment.",
+            "studentPaymentAccordion"
+        );
+    }
+
+    // 7. AVAILABLE COURSES
+    makeAccordion(
+        document.getElementById("studentCourseCatalogue"),
+        "Available Courses",
+        "Explore published MATHLAB courses.",
+        "studentCoursesAccordion"
+    );
+
+    // 8. AVAILABLE RESEARCH PROJECTS
+    makeAccordion(
+        document.getElementById("studentProjectCatalogue"),
+        "Available Research Projects",
+        "Explore published research topics.",
+        "studentProjectsAccordion"
+    );
+
+    // 9. LEARNING RESOURCES
+    const resources = document.getElementById("studentLearningResources");
+    if (resources) {
+        makeAccordion(
+            resources.closest(".payment-box"),
+            "My Course Learning Resources",
+            "Access approved videos, notes and assignments.",
+            "studentResourcesAccordion"
+        );
+    }
+
+    // EDIT PROFILE BUTTON IN PROFILE SUMMARY
+    if (profileDetails && profileAccordion) {
+        const profileCard = profileDetails.closest(".student-accordion-body");
+
+        if (profileCard && !profileCard.querySelector(".open-profile-editor")) {
+            const editButton = document.createElement("button");
+
+            editButton.type = "button";
+            editButton.className = "btn btn-outline open-profile-editor";
+            editButton.textContent = "Edit Profile";
+
+            editButton.addEventListener("click", () => {
+                profileAccordion.open = true;
+                profileAccordion.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            });
+
+            profileCard.appendChild(editButton);
+        }
+    }
+
+})();
+
 // ============================================================
 // END STAGE 12
 // ============================================================
