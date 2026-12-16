@@ -1142,6 +1142,106 @@ function csvDownload(filename, rows) {
   $("adminExportMessage").textContent = `${filename} downloaded.`;
 }
 
+function renderAdminRecentActivity(studentById, courseById) {
+  const dashboard = $("adminDashboard");
+  if (!dashboard) return;
+
+  let section = $("adminRecentActivity");
+
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "adminRecentActivity";
+    section.className = "dash-card";
+    section.style.marginTop = "24px";
+    dashboard.appendChild(section);
+  }
+
+  section.replaceChildren();
+
+  const heading = createElement("h3", "Recent Activity");
+  const subtitle = createElement(
+    "p",
+    "Latest registrations, enquiries, enrolments and payments."
+  );
+
+  section.append(heading, subtitle);
+
+  const activities = [];
+
+  // Student registrations
+  adminCache.students.forEach(s => {
+    const profile = s.profile || {};
+    activities.push({
+      type: "Student Registration",
+      detail: `${profile.full_name || "Student"} · ${s.email || ""}`,
+      date: s.created_at
+    });
+  });
+
+  // Project enquiry updates
+  adminCache.enquiries.forEach(p => {
+    const student = studentById.get(p.student_id) || {};
+    const profile = student.profile || {};
+
+    activities.push({
+      type: "Project Enquiry",
+      detail: `${p.project_title} · ${profile.full_name || student.email || "Student"} · Status: ${p.status || "Unknown"}`,
+      date: p.updated_at
+    });
+  });
+
+  // Course enrolments
+  adminCache.enrolments.forEach(e => {
+    const student = studentById.get(e.student_id) || {};
+    const profile = student.profile || {};
+    const course = courseById.get(e.course_id) || {};
+
+    activities.push({
+      type: "Course Enrolment",
+      detail: `${profile.full_name || student.email || "Student"} · ${course.title || "Course"} · ${e.status || "Unknown"}`,
+      date: e.enrolled_at
+    });
+  });
+
+  // Payment activity
+  adminCache.payments.forEach(p => {
+    const student = studentById.get(p.student_id) || {};
+    const profile = student.profile || {};
+
+    activities.push({
+      type: "Payment Activity",
+      detail: `${profile.full_name || student.email || "Student"} · ₹${(Number(p.amount || 0) / 100).toFixed(2)} · ${p.status || "Unknown"}`,
+      date: p.created_at
+    });
+  });
+
+  activities.sort((a, b) =>
+    new Date(b.date || 0) - new Date(a.date || 0)
+  );
+
+  const latest = activities.slice(0, 12);
+
+  if (!latest.length) {
+    section.appendChild(createElement("p", "No recent activity available."));
+    return;
+  }
+
+  latest.forEach(activity => {
+    const item = document.createElement("article");
+    item.className = "admin-activity-item";
+
+    const title = createElement("strong", activity.type);
+    const detail = createElement("p", activity.detail);
+    const date = createElement(
+      "small",
+      activity.date ? formatDate(activity.date) : "Date unavailable"
+    );
+
+    item.append(title, detail, date);
+    section.appendChild(item);
+  });
+}
+
 async function loadAdminPortal(user) {
   const msg = $("adminPortalMessage");
   if (msg) msg.textContent = "Loading management portal...";
@@ -1187,6 +1287,8 @@ async function loadAdminPortal(user) {
   renderAdminEnrolments(studentById,courseById);
   renderAdminResources(courseById,studentById);
   renderAdminPayments(studentById);
+
+renderAdminRecentActivity(studentById, courseById);
   populateResourceCourses();
   populateResearchAreas();
   if (msg) msg.textContent = "All management modules loaded.";
