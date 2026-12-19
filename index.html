@@ -360,6 +360,9 @@
       <p id="studentEmail" class="muted"></p>
     </div>
 
+    
+    <button type="button" id="openScientificSuiteBtn" class="btn btn-primary">Open Scientific Computing Suite</button>
+
     <button id="logoutBtn" class="btn btn-outline">Log out</button>
   </div>
 
@@ -541,6 +544,9 @@
         payments and reports.
       </p>
     </div>
+
+    
+    <button type="button" id="adminOpenScientificSuiteBtn" class="btn btn-primary">Scientific Computing Suite</button>
 
     <button type="button" id="adminLogoutBtn" class="btn btn-outline">Admin Logout</button>
   </div>
@@ -764,6 +770,89 @@
 
     <p id="adminExportMessage" class="message" role="status"></p>
   </div>
+</section>
+
+
+<!-- SRADDHA CS SCIENTIFIC COMPUTING SUITE -->
+<section class="section dashboard-section hidden" id="scientificComputing">
+  <div class="scs-topbar">
+    <div>
+      <p class="eyebrow">SRADDHA CS · SCIENTIFIC COMPUTING SUITE</p>
+      <h2>Scientific Computing Workspace</h2>
+      <p class="muted">Offline-first mathematical tools and a safe, MATLAB-style learning console.</p>
+    </div>
+    <div class="scs-top-actions">
+      <span class="scs-mode"><span class="scs-dot"></span> Local / Offline tools</span>
+      <button type="button" class="btn btn-outline" id="scsBackBtn">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <div class="scs-notice" role="note">
+    <strong>Local mode:</strong> calculations and saved programs run in this browser. Programs are stored on this device.
+    Cloud execution and cross-device synchronisation need a separately secured server endpoint and are not enabled in this first integration.
+  </div>
+
+  <div class="scs-layout">
+    <article class="scs-panel scs-editor-panel">
+      <div class="scs-panel-heading">
+        <div><h3>MATLAB-style Program Editor</h3><p>Supported commands: assignments, arithmetic expressions, and <code>disp(...)</code>. Use <code>%</code> for comments.</p></div>
+      </div>
+      <label class="scs-label" for="scsProgramName">Program name</label>
+      <input id="scsProgramName" type="text" maxlength="80" value="My first program">
+      <label class="scs-label" for="scsCode">Program</label>
+      <textarea id="scsCode" class="scs-code" spellcheck="false">a = 2
+b = 3
+disp(a^2 + b^2)</textarea>
+      <div class="scs-actions">
+        <button type="button" class="btn btn-primary" id="scsRunBtn">Run Program</button>
+        <button type="button" class="btn btn-outline" id="scsSaveBtn">Save Program</button>
+        <button type="button" class="btn btn-outline" id="scsClearBtn">Clear Output</button>
+      </div>
+      <p id="scsEditorMessage" class="scs-message" role="status">Ready. This console executes the documented safe subset, not arbitrary JavaScript or full MATLAB.</p>
+      <h4>Output</h4>
+      <pre id="scsOutput" class="scs-output" aria-live="polite">SRADDHA CS Scientific Computing Suite
+Ready to run your first program.</pre>
+      <div class="scs-saved-area">
+        <label class="scs-label" for="scsSavedPrograms">Saved programs on this device</label>
+        <div class="scs-saved-row">
+          <select id="scsSavedPrograms"><option value="">No saved programs yet</option></select>
+          <button type="button" class="btn btn-outline" id="scsLoadBtn">Load</button>
+          <button type="button" class="btn btn-outline" id="scsDeleteBtn">Delete</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="scs-panel">
+      <h3>Numerical Mathematics Tools</h3>
+      <p class="scs-help">Enter a function of <code>x</code>, for example <code>x^3 - x - 2</code>. Use <code>sin</code>, <code>cos</code>, <code>exp</code>, <code>sqrt</code>, <code>log</code>, etc.</p>
+      <label class="scs-label" for="scsFunction">Function f(x)</label>
+      <input id="scsFunction" type="text" value="x^3 - x - 2">
+      <div class="scs-field-grid">
+        <label class="scs-label">Point x₀<input id="scsX0" type="number" value="1" step="any"></label>
+        <label class="scs-label">Lower limit a<input id="scsA" type="number" value="0" step="any"></label>
+        <label class="scs-label">Upper limit b<input id="scsB" type="number" value="2" step="any"></label>
+        <label class="scs-label">Subintervals n<input id="scsN" type="number" value="100" min="2" max="10000" step="1"></label>
+      </div>
+      <div class="scs-tool-grid">
+        <button type="button" class="btn btn-outline" data-scs-tool="evaluate">Evaluate f(x₀)</button>
+        <button type="button" class="btn btn-outline" data-scs-tool="differentiate">Numerical derivative</button>
+        <button type="button" class="btn btn-outline" data-scs-tool="trapezoid">Trapezoidal integration</button>
+        <button type="button" class="btn btn-outline" data-scs-tool="simpson">Simpson 1/3 integration</button>
+        <button type="button" class="btn btn-outline" data-scs-tool="bisection">Bisection method</button>
+        <button type="button" class="btn btn-outline" data-scs-tool="newton">Newton-Raphson method</button>
+      </div>
+      <pre id="scsMathOutput" class="scs-output scs-math-output" aria-live="polite">Choose a numerical method to see the result.</pre>
+    </article>
+
+    <article class="scs-panel scs-graph-panel">
+      <h3>2D Function Plotter</h3>
+      <p class="scs-help">Plot the current f(x) over the selected interval [a, b].</p>
+      <button type="button" class="btn btn-primary" id="scsPlotBtn">Plot f(x)</button>
+      <div class="scs-canvas-wrap"><canvas id="scsPlotCanvas" width="900" height="440" aria-label="Graph of the entered function"></canvas></div>
+      <p id="scsPlotMessage" class="scs-message" role="status">The graph is drawn locally in your browser.</p>
+    </article>
+  </div>
+  <p class="scs-footer-note">Accuracy note: numerical differentiation uses a central-difference approximation. Numerical integration and root-finding are intended for learning and experimentation; verify important results independently.</p>
 </section>
 
 <!-- CONTACT SECTION -->
