@@ -1,6 +1,6 @@
 
 // ============================================
-// MATHLAB - MAIN APPLICATION JAVASCRIPT
+// SRADDHAN CS - MAIN APPLICATION JAVASCRIPT
 // STUDENT + ADMIN DASHBOARD
 // ============================================
 
@@ -993,7 +993,7 @@ $("payBtn").addEventListener("click", async () => {
 
     currency: order.currency,
 
-    name: "MATHLAB",
+    name: "SRADDHAN CS",
 
     description: order.description,
 
@@ -1898,7 +1898,7 @@ $("adminResourceForm").addEventListener("submit",async e=>{
 
 // Excel-compatible CSV exports
 document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("click",()=>{
-  const kind=btn.dataset.export, file=(name,rows)=>csvDownload(`MATHLAB_${name}_${new Date().toISOString().slice(0,10)}.csv`,rows);
+  const kind=btn.dataset.export, file=(name,rows)=>csvDownload(`SRADDHAN CS_${name}_${new Date().toISOString().slice(0,10)}.csv`,rows);
   if(kind==="students")file("Students",adminCache.students.map(s=>({name:s.profile?.full_name,email:s.email,mobile:s.profile?.phone,degree:s.profile?.degree,college:s.profile?.university,research_interest:s.profile?.interest,registered:s.created_at,user_id:s.user_id})));
   if(kind==="projects")file("Enquiries",adminCache.enquiries);
   if(kind==="catalog")file("Project_Catalogue",adminCache.catalogue);
@@ -1908,7 +1908,7 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
 }));
 
 // ============================================
-// MATHLAB - STUDENT DASHBOARD ACCORDION
+// SRADDHAN CS - STUDENT DASHBOARD ACCORDION
 // ============================================
 
 (function initStudentDashboardAccordions() {
@@ -2003,7 +2003,7 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
     makeAccordion(
         document.getElementById("studentCourseCatalogue"),
         "Available Courses",
-        "Explore published MATHLAB courses.",
+        "Explore published SRADDHAN CS courses.",
         "studentCoursesAccordion"
     );
 
@@ -2065,7 +2065,7 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
 })();
 
 // ============================================
-// MATHLAB - STUDENT DASHBOARD ACCORDIONS
+// SRADDHAN CS - STUDENT DASHBOARD ACCORDIONS
 // ============================================
 
 (function initStudentDashboardAccordions() {
@@ -2185,7 +2185,7 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
     makeAccordion(
         document.getElementById("studentCourseCatalogue"),
         "Available Courses",
-        "Explore published MATHLAB courses.",
+        "Explore published SRADDHAN CS courses.",
         "studentCoursesAccordion"
     );
 
@@ -2234,7 +2234,7 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
 })();
 
 // ============================================
-// MATHLAB - STUDENT DASHBOARD ACCORDIONS
+// SRADDHAN CS - STUDENT DASHBOARD ACCORDIONS
 // ============================================
 
 (function initStudentDashboardAccordions() {
@@ -2354,7 +2354,7 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
     makeAccordion(
         document.getElementById("studentCourseCatalogue"),
         "Available Courses",
-        "Explore published MATHLAB courses.",
+        "Explore published SRADDHAN CS courses.",
         "studentCoursesAccordion"
     );
 
@@ -2408,5 +2408,386 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
 
 
 // ============================================
-// END OF MATHLAB APPLICATION
+// END OF SRADDHAN CS APPLICATION
 // ============================================
+
+
+
+// ============================================================
+// SRADDHA CS SCIENTIFIC COMPUTING SUITE
+// Offline-first, restricted expression engine (no eval / Function).
+// ============================================================
+(() => {
+  "use strict";
+
+  const byId = id => document.getElementById(id);
+  const suite = byId("scientificComputing");
+  if (!suite) return;
+
+  let returnDashboardId = "dashboard";
+  let activeUserKey = "guest";
+  const STORAGE_PREFIX = "sraddhancs_scs_programs_v1_";
+
+  const openSuite = sourceId => {
+    returnDashboardId = sourceId || "dashboard";
+    byId("dashboard")?.classList.add("hidden");
+    byId("adminDashboard")?.classList.add("hidden");
+    suite.classList.remove("hidden");
+    suite.scrollIntoView({ behavior: "smooth", block: "start" });
+    refreshSavedProgramList();
+    drawGraph();
+  };
+
+  const closeSuite = () => {
+    suite.classList.add("hidden");
+    byId(returnDashboardId)?.classList.remove("hidden");
+    byId(returnDashboardId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  byId("openScientificSuiteBtn")?.addEventListener("click", () => openSuite("dashboard"));
+  byId("adminOpenScientificSuiteBtn")?.addEventListener("click", () => openSuite("adminDashboard"));
+  byId("scsBackBtn")?.addEventListener("click", closeSuite);
+
+  // Keep each user's saved work separate on a shared browser/device.
+  const setUserScope = async () => {
+    try {
+      if (typeof supabaseClient !== "undefined" && supabaseClient) {
+        const { data } = await supabaseClient.auth.getUser();
+        activeUserKey = data?.user?.id || "guest";
+      }
+    } catch (_) {
+      activeUserKey = "guest";
+    }
+    refreshSavedProgramList();
+  };
+  setUserScope();
+
+  function tokenize(source) {
+    const tokens = [];
+    let i = 0;
+    while (i < source.length) {
+      const rest = source.slice(i);
+      if (/^\s+/.test(rest)) { i += rest.match(/^\s+/)[0].length; continue; }
+      if (rest[0] === "%") break;
+      const number = rest.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);
+      if (number) { tokens.push({ type: "number", value: Number(number[0]) }); i += number[0].length; continue; }
+      const name = rest.match(/^[A-Za-z_][A-Za-z0-9_]*/);
+      if (name) { tokens.push({ type: "name", value: name[0] }); i += name[0].length; continue; }
+      if ("+-*/^(),".includes(rest[0])) { tokens.push({ type: rest[0], value: rest[0] }); i++; continue; }
+      throw new Error("Unsupported character: " + rest[0]);
+    }
+    return tokens;
+  }
+
+  const FUNCTIONS = {
+    sin: Math.sin, cos: Math.cos, tan: Math.tan,
+    asin: Math.asin, acos: Math.acos, atan: Math.atan,
+    sqrt: Math.sqrt, abs: Math.abs, exp: Math.exp,
+    log: Math.log10, ln: Math.log,
+    floor: Math.floor, ceil: Math.ceil, round: Math.round,
+    min: Math.min, max: Math.max, sinh: Math.sinh, cosh: Math.cosh
+  };
+
+  function evaluateExpression(source, variables = {}) {
+    const tokens = tokenize(source);
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const take = type => {
+      const token = tokens[pos];
+      if (!token || token.type !== type) throw new Error("Expected " + type);
+      pos++;
+      return token;
+    };
+    const primary = () => {
+      if (peek()?.type === "number") return take("number").value;
+      if (peek()?.type === "+") { take("+"); return primary(); }
+      if (peek()?.type === "-") { take("-"); return -primary(); }
+      if (peek()?.type === "(") {
+        take("("); const value = expression(0); take(")"); return value;
+      }
+      if (peek()?.type === "name") {
+        const name = take("name").value;
+        if (peek()?.type === "(") {
+          take("(");
+          const args = [];
+          if (peek()?.type !== ")") {
+            args.push(expression(0));
+            while (peek()?.type === ",") { take(","); args.push(expression(0)); }
+          }
+          take(")");
+          const fn = FUNCTIONS[name.toLowerCase()];
+          if (!fn) throw new Error("Unknown function: " + name);
+          return fn(...args);
+        }
+        const key = name.toLowerCase();
+        if (key === "pi") return Math.PI;
+        if (key === "e") return Math.E;
+        if (Object.prototype.hasOwnProperty.call(variables, name)) return variables[name];
+        if (Object.prototype.hasOwnProperty.call(variables, key)) return variables[key];
+        throw new Error("Unknown variable: " + name);
+      }
+      throw new Error("Expected a number, variable or bracketed expression");
+    };
+    const precedence = { "+": 1, "-": 1, "*": 2, "/": 2, "^": 3 };
+    const expression = minPrec => {
+      let left = primary();
+      while (peek() && precedence[peek().type] >= minPrec) {
+        const op = take(peek().type).type;
+        const prec = precedence[op];
+        const right = expression(prec + (op === "^" ? 0 : 1));
+        if (op === "+") left += right;
+        if (op === "-") left -= right;
+        if (op === "*") left *= right;
+        if (op === "/") left /= right;
+        if (op === "^") left = Math.pow(left, right);
+      }
+      return left;
+    };
+    if (!tokens.length) throw new Error("Expression is empty");
+    const value = expression(0);
+    if (pos !== tokens.length) throw new Error("Unexpected token: " + tokens[pos].value);
+    if (!Number.isFinite(value)) throw new Error("The expression produced a non-finite result.");
+    return value;
+  }
+
+  function runProgram(source) {
+    const vars = Object.create(null);
+    const output = [];
+    const lines = source.split(/\r?\n/);
+    lines.forEach((raw, index) => {
+      const line = raw.trim();
+      if (!line || line.startsWith("%")) return;
+      const disp = line.match(/^disp\s*\((.*)\)\s*;?$/i);
+      if (disp) {
+        output.push(String(evaluateExpression(disp[1], vars)));
+        return;
+      }
+      const assignment = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?)\s*;?$/);
+      if (assignment) {
+        vars[assignment[1]] = evaluateExpression(assignment[2].replace(/;\s*$/, ""), vars);
+        return;
+      }
+      throw new Error("Line " + (index + 1) + ": supported syntax is name = expression or disp(expression).");
+    });
+    if (!output.length) output.push("Program completed. Add disp(expression) to display a result.");
+    return output.join("\n");
+  }
+
+  function currentFunction() {
+    const source = byId("scsFunction").value.trim();
+    if (!source) throw new Error("Enter a function f(x).");
+    return x => evaluateExpression(source, { x });
+  }
+  const readNumber = id => {
+    const n = Number(byId(id).value);
+    if (!Number.isFinite(n)) throw new Error("Enter a valid number for " + id + ".");
+    return n;
+  };
+  const fmt = n => Number(Number(n).toPrecision(10)).toString();
+
+  function derivative(f, x) {
+    const h = 1e-5 * Math.max(1, Math.abs(x));
+    return (f(x + h) - f(x - h)) / (2 * h);
+  }
+  function trapezoid(f, a, b, n) {
+    const h = (b - a) / n;
+    let sum = (f(a) + f(b)) / 2;
+    for (let i = 1; i < n; i++) sum += f(a + i * h);
+    return h * sum;
+  }
+  function simpson(f, a, b, n) {
+    if (n % 2) throw new Error("Simpson's 1/3 rule requires an even number of subintervals.");
+    const h = (b - a) / n;
+    let sum = f(a) + f(b);
+    for (let i = 1; i < n; i++) sum += (i % 2 ? 4 : 2) * f(a + i * h);
+    return h * sum / 3;
+  }
+  function bisection(f, a, b) {
+    let fa = f(a), fb = f(b);
+    if (fa === 0) return { root: a, iterations: 0 };
+    if (fb === 0) return { root: b, iterations: 0 };
+    if (fa * fb > 0) throw new Error("Bisection requires f(a) and f(b) to have opposite signs.");
+    let mid = a;
+    for (let i = 1; i <= 200; i++) {
+      mid = (a + b) / 2;
+      const fm = f(mid);
+      if (Math.abs(fm) < 1e-10 || Math.abs(b - a) < 1e-10) return { root: mid, iterations: i };
+      if (fa * fm < 0) { b = mid; fb = fm; } else { a = mid; fa = fm; }
+    }
+    return { root: mid, iterations: 200 };
+  }
+  function newton(f, x) {
+    for (let i = 1; i <= 100; i++) {
+      const fx = f(x), dfx = derivative(f, x);
+      if (Math.abs(dfx) < 1e-12) throw new Error("Derivative is too close to zero; choose another initial guess.");
+      const next = x - fx / dfx;
+      if (!Number.isFinite(next)) throw new Error("Newton-Raphson diverged.");
+      if (Math.abs(next - x) < 1e-10) return { root: next, iterations: i };
+      x = next;
+    }
+    return { root: x, iterations: 100 };
+  }
+
+  function runMathTool(kind) {
+    try {
+      const f = currentFunction();
+      const x0 = readNumber("scsX0");
+      const a = readNumber("scsA");
+      const b = readNumber("scsB");
+      let n = Math.floor(readNumber("scsN"));
+      n = Math.max(2, Math.min(10000, n));
+      let result = "";
+      if (kind === "evaluate") result = `f(${fmt(x0)}) = ${fmt(f(x0))}`;
+      if (kind === "differentiate") result = `f'(${fmt(x0)}) ≈ ${fmt(derivative(f, x0))}\n(central difference approximation)`;
+      if (kind === "trapezoid") result = `∫[${fmt(a)}, ${fmt(b)}] f(x) dx ≈ ${fmt(trapezoid(f, a, b, n))}\nTrapezoidal rule with n = ${n}`;
+      if (kind === "simpson") result = `∫[${fmt(a)}, ${fmt(b)}] f(x) dx ≈ ${fmt(simpson(f, a, b, n))}\nSimpson's 1/3 rule with n = ${n}`;
+      if (kind === "bisection") {
+        const r = bisection(f, a, b);
+        result = `Approximate root = ${fmt(r.root)}\nf(root) = ${fmt(f(r.root))}\nIterations = ${r.iterations}`;
+      }
+      if (kind === "newton") {
+        const r = newton(f, x0);
+        result = `Approximate root = ${fmt(r.root)}\nf(root) = ${fmt(f(r.root))}\nIterations = ${r.iterations}`;
+      }
+      byId("scsMathOutput").textContent = result;
+    } catch (error) {
+      byId("scsMathOutput").textContent = "Error: " + error.message;
+    }
+  }
+
+  document.querySelectorAll("[data-scs-tool]").forEach(button => {
+    button.addEventListener("click", () => runMathTool(button.dataset.scsTool));
+  });
+
+  function drawGraph() {
+    const canvas = byId("scsPlotCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const width = canvas.width, height = canvas.height;
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, width, height);
+    try {
+      const f = currentFunction();
+      const a = readNumber("scsA"), b = readNumber("scsB");
+      if (!(b > a)) throw new Error("Upper limit b must be greater than lower limit a.");
+      const samples = [];
+      let ymin = Infinity, ymax = -Infinity;
+      for (let i = 0; i <= 500; i++) {
+        const x = a + (b - a) * i / 500;
+        let y = NaN;
+        try { y = f(x); } catch (_) {}
+        samples.push({ x, y });
+        if (Number.isFinite(y) && Math.abs(y) < 1e8) { ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+      }
+      if (!Number.isFinite(ymin)) throw new Error("No finite graph values in this interval.");
+      if (ymin === ymax) { ymin -= 1; ymax += 1; }
+      const pad = (ymax - ymin) * 0.08;
+      ymin -= pad; ymax += pad;
+      const left = 58, right = width - 22, top = 22, bottom = height - 45;
+      const px = x => left + (x - a) / (b - a) * (right - left);
+      const py = y => bottom - (y - ymin) / (ymax - ymin) * (bottom - top);
+      ctx.strokeStyle = "#e5edf4"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = top + i * (bottom - top) / 5;
+        ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke();
+      }
+      if (a <= 0 && b >= 0) { ctx.strokeStyle = "#8a9bad"; ctx.beginPath(); ctx.moveTo(px(0), top); ctx.lineTo(px(0), bottom); ctx.stroke(); }
+      if (ymin <= 0 && ymax >= 0) { ctx.strokeStyle = "#8a9bad"; ctx.beginPath(); ctx.moveTo(left, py(0)); ctx.lineTo(right, py(0)); ctx.stroke(); }
+      ctx.fillStyle = "#52677d"; ctx.font = "13px Arial";
+      ctx.fillText("x: " + fmt(a), left, height - 15);
+      ctx.fillText(fmt(b), right - 35, height - 15);
+      ctx.fillText("f(x)", 12, 18);
+      ctx.strokeStyle = "#0879b5"; ctx.lineWidth = 3; ctx.beginPath();
+      let started = false;
+      samples.forEach(point => {
+        if (!Number.isFinite(point.y) || Math.abs(point.y) >= 1e8) { started = false; return; }
+        if (!started) { ctx.moveTo(px(point.x), py(point.y)); started = true; }
+        else ctx.lineTo(px(point.x), py(point.y));
+      });
+      ctx.stroke();
+      byId("scsPlotMessage").textContent = `Plotted 501 sample points over [${fmt(a)}, ${fmt(b)}].`;
+    } catch (error) {
+      byId("scsPlotMessage").textContent = "Plot error: " + error.message;
+    }
+  }
+  byId("scsPlotBtn")?.addEventListener("click", drawGraph);
+  ["scsFunction", "scsA", "scsB"].forEach(id => byId(id)?.addEventListener("change", drawGraph));
+
+  const storageKey = () => STORAGE_PREFIX + activeUserKey;
+  function getSavedPrograms() {
+    try { return JSON.parse(localStorage.getItem(storageKey()) || "[]"); }
+    catch (_) { return []; }
+  }
+  function refreshSavedProgramList() {
+    const select = byId("scsSavedPrograms");
+    if (!select) return;
+    const items = getSavedPrograms();
+    select.replaceChildren();
+    const first = document.createElement("option");
+    first.value = ""; first.textContent = items.length ? "Select a saved program" : "No saved programs yet";
+    select.appendChild(first);
+    items.forEach((item, index) => {
+      const option = document.createElement("option");
+      option.value = String(index); option.textContent = item.name;
+      select.appendChild(option);
+    });
+  }
+
+  byId("scsRunBtn")?.addEventListener("click", () => {
+    try {
+      const result = runProgram(byId("scsCode").value);
+      byId("scsOutput").textContent = result;
+      byId("scsEditorMessage").textContent = "Program executed successfully in local mode.";
+    } catch (error) {
+      byId("scsOutput").textContent = "Execution stopped:\n" + error.message;
+      byId("scsEditorMessage").textContent = "Please correct the program and run again.";
+    }
+  });
+  byId("scsSaveBtn")?.addEventListener("click", () => {
+    const name = byId("scsProgramName").value.trim() || "Untitled program";
+    const code = byId("scsCode").value;
+    const items = getSavedPrograms();
+    const existing = items.findIndex(item => item.name === name);
+    const record = { name, code, updatedAt: new Date().toISOString() };
+    if (existing >= 0) items[existing] = record; else items.unshift(record);
+    try {
+      localStorage.setItem(storageKey(), JSON.stringify(items.slice(0, 100)));
+      refreshSavedProgramList();
+      byId("scsSavedPrograms").value = "0";
+      byId("scsEditorMessage").textContent = "Saved on this device for the current account.";
+    } catch (_) {
+      byId("scsEditorMessage").textContent = "Unable to save. Browser storage may be full or disabled.";
+    }
+  });
+  byId("scsLoadBtn")?.addEventListener("click", () => {
+    const index = Number(byId("scsSavedPrograms").value);
+    const item = getSavedPrograms()[index];
+    if (!item) { byId("scsEditorMessage").textContent = "Select a saved program first."; return; }
+    byId("scsProgramName").value = item.name;
+    byId("scsCode").value = item.code;
+    byId("scsEditorMessage").textContent = "Loaded saved program.";
+  });
+  byId("scsDeleteBtn")?.addEventListener("click", () => {
+    const index = Number(byId("scsSavedPrograms").value);
+    const items = getSavedPrograms();
+    if (!Number.isInteger(index) || !items[index]) { byId("scsEditorMessage").textContent = "Select a saved program first."; return; }
+    items.splice(index, 1);
+    localStorage.setItem(storageKey(), JSON.stringify(items));
+    refreshSavedProgramList();
+    byId("scsEditorMessage").textContent = "Saved program deleted from this device.";
+  });
+  byId("scsClearBtn")?.addEventListener("click", () => {
+    byId("scsOutput").textContent = "";
+    byId("scsEditorMessage").textContent = "Output cleared.";
+  });
+
+  // Restore a dashboard view on logout; do not leave the computing workspace open.
+  ["logoutBtn", "adminLogoutBtn"].forEach(id => {
+    byId(id)?.addEventListener("click", () => {
+      suite.classList.add("hidden");
+    });
+  });
+
+  refreshSavedProgramList();
+})();
