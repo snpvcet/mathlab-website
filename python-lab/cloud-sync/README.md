@@ -4,7 +4,7 @@ This directory is the isolated development area for the JupyterLite cloud-sync e
 
 ## Current status
 
-Design and integration preparation only. No cloud-sync extension is active yet, and the live Python Laboratory is unchanged.
+Authentication bridge prototype files have been staged in this folder. They are not wired into the portal or JupyterLite, have not been deployed, and have not passed browser security tests. The live portal and Python Laboratory are unchanged.
 
 ## Required behavior
 
@@ -17,13 +17,15 @@ Design and integration preparation only. No cloud-sync extension is active yet, 
 7. On logout or account switch, stop sync and prevent the previous user's local workspace from being displayed.
 8. Keep local edits available if the network is unavailable; show pending/failed sync state.
 
-## Authentication handoff decision
+## Authentication bridge prototype
 
-The portal and JupyterLite are on different origins. The extension must not read the portal's localStorage or accept an identity supplied by a URL parameter.
+- `portal-auth-bridge.js` listens for requests only from a Python Lab window that the portal itself opened.
+- It checks the exact Python Lab origin and the exact opened window reference.
+- It sends the current user's access token to the exact Python Lab origin with `postMessage`; it does not send the refresh token.
+- `lab-auth-receiver.js` checks the exact portal origin, opener window, and request ID.
+- The token is intended to remain in memory only. It must never be written to localStorage, IndexedDB, notebook metadata, URLs, or logs.
 
-Before implementation, add a short-lived, single-use handoff ticket issued by a Supabase Edge Function after validating the portal's current authenticated session. Exchange that ticket server-side for a narrowly scoped session handoff, then keep the resulting user access token in memory only. The service-role key, if required by the ticket issuer, must remain an Edge Function secret.
-
-Do not implement a raw JWT in a query string or fragment. Do not trust a student ID sent by the browser.
+This is a prototype, not a completed security boundary. Before activation, verify the deployed portal and Worker response headers do not sever `window.opener` (for example, through Cross-Origin-Opener-Policy), test popup behavior in supported browsers, and review the bridge for origin, lifecycle, token-expiry, and account-switch handling. If opener-based messaging is unavailable or does not meet the threat model, replace it with a server-validated, short-lived, single-use ticket exchange. Do not put JWTs or tickets in URLs.
 
 ## Storage and local-workspace design
 
@@ -35,8 +37,8 @@ Do not implement a raw JWT in a query string or fragment. Do not trust a student
 
 ## Implementation sequence
 
-1. Confirm the current JupyterLite/JupyterLab contents-drive API for the pinned versions.
-2. Implement and test the one-time authentication handoff.
+1. Validate the authentication bridge in an isolated test page and browser.
+2. Confirm the current JupyterLite/JupyterLab contents-drive API for the pinned versions.
 3. Implement a minimal cloud file adapter and sync status indicator.
 4. Connect the adapter to JupyterLite's supported contents-drive/service plugin API.
 5. Test two separate student accounts, logout/account switching, offline edits, and restore on a second browser/device.
@@ -45,7 +47,7 @@ Do not implement a raw JWT in a query string or fragment. Do not trust a student
 ## Security acceptance tests
 
 - Student A cannot list, download, overwrite, or delete Student B's files.
-- A copied URL or expired/reused handoff ticket cannot authenticate another session.
+- A copied URL or expired/reused handoff cannot authenticate another session.
 - No access token or service-role key appears in URLs, static assets, browser logs, or committed files.
 - Switching from Student A to Student B never displays A's local notebooks.
 - Admin review is implemented separately with an explicit admin policy; it must not weaken student isolation.
