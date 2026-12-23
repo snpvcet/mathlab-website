@@ -32,8 +32,26 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r python-lab/requirements.txt
 
-      - name: Prepare notebook directory
-        run: mkdir -p python-lab/content
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: python-lab/cloud-sync/jupyterlab-extension/package.json
+
+      - name: Install extension dependencies
+        working-directory: python-lab/cloud-sync/jupyterlab-extension
+        run: npm install
+
+      - name: Compile JupyterLab authentication extension
+        working-directory: python-lab/cloud-sync/jupyterlab-extension
+        run: npm run build
+
+      - name: Prepare JupyterLite extension directory
+        run: |
+          mkdir -p python-lab/content
+          mkdir -p python-lab/extensions/@sraddhancs/python-lab-auth
+          cp -R python-lab/cloud-sync/jupyterlab-extension/labextension/. python-lab/extensions/@sraddhancs/python-lab-auth/
 
       - name: Build Python Laboratory
         working-directory: python-lab
