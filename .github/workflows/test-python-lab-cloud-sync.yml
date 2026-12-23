@@ -1,0 +1,32 @@
+name: Python Lab Cloud Sync Tests
+
+on:
+  push:
+    branches:
+      - python-lab-cloud-sync
+    paths:
+      - "python-lab/cloud-sync/**"
+      - ".github/workflows/test-python-lab-cloud-sync.yml"
+  pull_request:
+    branches:
+      - python-lab-cloud-sync
+    paths:
+      - "python-lab/cloud-sync/**"
+      - ".github/workflows/test-python-lab-cloud-sync.yml"
+  workflow_dispatch:
+
+jobs:
+  auth-module-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python-lab/cloud-sync
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run authentication module tests
+        run: npm test
