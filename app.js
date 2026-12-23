@@ -21,6 +21,36 @@ const supabaseClient = configured
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+// ============================================
+// PYTHON LAB ACTIVITY: record authenticated lab opens
+// The Edge Function derives student_id from the verified login token.
+// ============================================
+document.addEventListener("click", event => {
+  const link = event.target.closest(
+    'a[href*="sraddhan-python-lab.snpvcet.workers.dev"]'
+  );
+
+  if (!link || !supabaseClient) return;
+
+  const source = link.closest("#adminDashboard")
+    ? "admin_dashboard"
+    : link.closest("#dashboard")
+      ? "student_dashboard"
+      : "scientific_computing_suite";
+
+  // Do not delay opening the lab tab. Record the event in the background.
+  supabaseClient.functions.invoke("python-lab-activity", {
+    body: {
+      event_type: "lab_opened",
+      details: { source }
+    }
+  }).then(({ error }) => {
+    if (error) console.warn("Python Lab activity was not recorded:", error.message);
+  }).catch(error => {
+    console.warn("Python Lab activity request failed:", error);
+  });
+});
+
 const $ = id => document.getElementById(id);
 
 
