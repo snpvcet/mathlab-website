@@ -2791,3 +2791,20 @@ document.querySelectorAll("[data-export]").forEach(btn=>btn.addEventListener("cl
 
   refreshSavedProgramList();
 })();
+
+
+// ============================================
+// PYTHON LABORATORY AUTHENTICATION HANDOFF
+// ============================================
+// Load only on the SRADDHAN CS portal. The bridge opens the Lab window
+// itself so window.opener remains available for the verified token handoff.
+(async () => {
+  try {
+    const { installPythonLabAuthBridge } = await import(
+      "./python-lab/cloud-sync/portal-auth-bridge.js"
+    );
+    installPythonLabAuthBridge({ supabaseClient });
+  } catch (error) {
+    console.error("Python Laboratory authentication bridge could not start:", error);
+  }
+})();
