@@ -1,0 +1,25 @@
+{
+  "name": "@sraddhancs/python-lab-auth",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SRADDHAN CS student authentication provider for JupyterLite",
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "scripts": {
+    "build:lib": "tsc --sourceMap",
+    "build:labextension": "jupyter-builder build . --core-version 4.7.0",
+    "build": "npm run build:lib && npm run build:labextension"
+  },
+  "dependencies": {
+    "@jupyterlab/application": "4.7.0",
+    "@lumino/coreutils": "2.2.2"
+  },
+  "devDependencies": {
+    "@jupyter/builder": "1.4.0",
+    "typescript": "5.5.4"
+  },
+  "jupyterlab": {
+    "extension": true,
+    "outputDir": "labextension"
+  }
+}
