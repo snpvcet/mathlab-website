@@ -51,3 +51,17 @@ This is a prototype, not a completed security boundary. Before activation, verif
 - No access token or service-role key appears in URLs, static assets, browser logs, or committed files.
 - Switching from Student A to Student B never displays A's local notebooks.
 - Admin review is implemented separately with an explicit admin policy; it must not weaken student isolation.
+
+## JupyterLite 0.9 integration finding
+
+The pinned build uses JupyterLite 0.9.0. Its documented extension mechanism is JupyterLab prebuilt/federated extensions: install the extension package in the Python build environment (or place its built assets under the JupyterLite `extensions/` directory), then run `jupyter lite build`. A plain JavaScript module in this repository is not automatically loaded by the JupyterLab application.
+
+Therefore the portal handoff receiver must be wrapped in a JupyterLab federated frontend extension and registered as a startup plugin. That plugin will:
+- start the opener-based handoff only when the Lab is opened from the portal;
+- call the existing `connectStudentSession` flow using the public Supabase URL and publishable key;
+- keep the resulting client and verified user ID in memory;
+- expose a small authenticated-session service to the future contents-sync adapter.
+
+Do not add a script tag to the generated JupyterLite HTML as a substitute for a federated extension. The extension must be built and included by the pinned JupyterLite build, then tested in a browser. The portal bridge is currently committed on the development branch, but this JupyterLite startup plugin is not yet implemented or active.
+
+The root build workflow already includes `python-lab-cloud-sync` as a build branch. The separate Node authentication tests cover the helper modules only; they do not prove the browser handoff or JupyterLab plugin works.
