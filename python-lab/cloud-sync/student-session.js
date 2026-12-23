@@ -13,30 +13,27 @@ export async function connectStudentSession({
   supabaseUrl,
   publishableKey
 }) {
+  let verifiedSession;
+
   const handoff = await requestPortalSession({
     verifyAccessToken: async (accessToken) => {
-      const { client, user } = await createStudentSupabaseClient({
+      verifiedSession = await createStudentSupabaseClient({
         createClient,
         supabaseUrl,
         publishableKey,
         accessToken
       });
-      return { id: user.id, client };
+      return verifiedSession.user;
     }
   });
 
-  // Recreate the client only once more after the handoff verifier has already
-  // authenticated the token. This keeps the public API simple for callers.
-  const session = await createStudentSupabaseClient({
-    createClient,
-    supabaseUrl,
-    publishableKey,
-    accessToken: handoff.accessToken
-  });
+  if (!verifiedSession?.client || verifiedSession.user.id !== handoff.user.id) {
+    throw new Error("The verified Python Laboratory session could not be established.");
+  }
 
   return Object.freeze({
-    client: session.client,
-    user: session.user,
+    client: verifiedSession.client,
+    user: verifiedSession.user,
     expiresAt: handoff.expiresAt
   });
 }
