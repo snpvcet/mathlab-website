@@ -63,6 +63,29 @@ jobs:
         working-directory: python-lab
         run: jupyter lite build --output-dir _output
 
+      - name: Verify authentication extension is registered and bundled
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          output = Path("python-lab/_output")
+          config_path = output / "jupyter-lite.json"
+          assert config_path.is_file(), f"Missing generated config: {config_path}"
+          config = json.loads(config_path.read_text(encoding="utf-8"))
+          entries = config.get("federated_extensions", [])
+          entries += config.get("jupyter-config-data", {}).get("federated_extensions", [])
+          matches = [entry for entry in entries if entry.get("name") == "@sraddhancs/python-lab-auth"]
+          assert matches, "SRADDHAN CS authentication extension is not registered in generated JupyterLite config"
+
+          entry = matches[0]
+          extension_dir = output / entry["extension"].removeprefix("./")
+          remote_entry = extension_dir / entry["load"]
+          assert remote_entry.is_file(), f"Missing extension entry point: {remote_entry}"
+          print(f"Verified registered extension: {entry['name']}")
+          print(f"Verified bundled entry point: {remote_entry}")
+          PY
+
       - name: Save build artifact
         uses: actions/upload-artifact@v4
         with:
