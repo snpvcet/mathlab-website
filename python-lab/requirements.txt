@@ -1,3 +1,2 @@
-
 jupyterlite-core
 jupyterlite-pyodide-kernel
