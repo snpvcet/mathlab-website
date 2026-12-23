@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@jupyterlab/application": "4.7.0",
-    "@lumino/coreutils": "2.2.2"
+    "@lumino/coreutils": "2.2.3"
   },
   "devDependencies": {
     "@jupyter/builder": "1.4.0",
