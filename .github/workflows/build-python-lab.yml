@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - python-lab-stage1
+      - python-lab-cloud-sync
     paths:
       - "python-lab/**"
       - ".github/workflows/build-python-lab.yml"
