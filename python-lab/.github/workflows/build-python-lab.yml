@@ -1,0 +1,43 @@
+
+name: Build SRADDHAN CS Python Laboratory
+
+on:
+  push:
+    branches:
+      - python-lab-stage1
+    paths:
+      - "python-lab/**"
+      - ".github/workflows/build-python-lab.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install JupyterLite
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r python-lab/requirements.txt
+
+      - name: Build Python Laboratory
+        working-directory: python-lab
+        run: |
+          jupyter lite build --output-dir _output
+
+      - name: Save build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sraddhan-python-lab
+          path: python-lab/_output/
