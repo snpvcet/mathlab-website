@@ -59,6 +59,24 @@ jobs:
           find python-lab/extensions/@sraddhancs/python-lab-auth -maxdepth 3 -type f -print | sort
           test -f python-lab/extensions/@sraddhancs/python-lab-auth/package.json
 
+      - name: Diagnose custom extension package metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          root = Path("python-lab/extensions/@sraddhancs/python-lab-auth")
+          package_path = root / "package.json"
+          print("Extension folder exists:", root.is_dir())
+          print("package.json exists:", package_path.is_file())
+          if package_path.is_file():
+              package = json.loads(package_path.read_text(encoding="utf-8"))
+              print("Package name:", package.get("name"))
+              print("JupyterLab metadata:", json.dumps(package.get("jupyterlab", {}), indent=2))
+              print("Top-level metadata keys:", sorted(package))
+          print("Remote entries:", [str(p.relative_to(root)) for p in root.rglob("remoteEntry*.js")])
+          PY
+
       - name: Build Python Laboratory
         working-directory: python-lab
         run: jupyter lite build --output-dir _output
