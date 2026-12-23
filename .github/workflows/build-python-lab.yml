@@ -49,9 +49,15 @@ jobs:
 
       - name: Prepare JupyterLite extension directory
         run: |
+          echo "=== Compiled extension output ==="
+          find python-lab/cloud-sync/jupyterlab-extension/labextension -maxdepth 3 -type f -print | sort
+          test -f python-lab/cloud-sync/jupyterlab-extension/labextension/package.json
           mkdir -p python-lab/content
           mkdir -p python-lab/extensions/@sraddhancs/python-lab-auth
           cp -R python-lab/cloud-sync/jupyterlab-extension/labextension/. python-lab/extensions/@sraddhancs/python-lab-auth/
+          echo "=== JupyterLite extension source ==="
+          find python-lab/extensions/@sraddhancs/python-lab-auth -maxdepth 3 -type f -print | sort
+          test -f python-lab/extensions/@sraddhancs/python-lab-auth/package.json
 
       - name: Build Python Laboratory
         working-directory: python-lab
