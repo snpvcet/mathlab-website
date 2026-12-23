@@ -63,6 +63,16 @@ jobs:
         working-directory: python-lab
         run: jupyter lite build --output-dir _output
 
+      - name: Inspect generated JupyterLite extension configuration
+        if: always()
+        run: |
+          echo "=== Generated JupyterLite configuration files ==="
+          find python-lab/_output -name 'jupyter-lite.json' -type f -print -exec cat {} \; || true
+          echo "=== Generated extension files ==="
+          find python-lab/_output/extensions -maxdepth 5 -type f -print 2>/dev/null | sort || true
+          echo "=== Source extension package metadata ==="
+          cat python-lab/extensions/@sraddhancs/python-lab-auth/package.json
+
       - name: Verify authentication extension is registered and bundled
         run: |
           python - <<'PY'
@@ -70,24 +80,45 @@ jobs:
           from pathlib import Path
 
           output = Path("python-lab/_output")
-          config_path = output / "jupyter-lite.json"
-          assert config_path.is_file(), f"Missing generated config: {config_path}"
-          config = json.loads(config_path.read_text(encoding="utf-8"))
-          entries = config.get("federated_extensions", [])
-          entries += config.get("jupyter-config-data", {}).get("federated_extensions", [])
-          matches = [entry for entry in entries if entry.get("name") == "@sraddhancs/python-lab-auth"]
-          assert matches, "SRADDHAN CS authentication extension is not registered in generated JupyterLite config"
+          configs = list(output.rglob("jupyter-lite.json"))
+          print("Configuration files:", [str(path) for path in configs])
 
-          entry = matches[0]
-          extension_dir = output / entry["extension"].removeprefix("./")
-          remote_entry = extension_dir / entry["load"]
-          assert remote_entry.is_file(), f"Missing extension entry point: {remote_entry}"
-          print(f"Verified registered extension: {entry['name']}")
-          print(f"Verified bundled entry point: {remote_entry}")
+          matches = []
+          for config_path in configs:
+              config = json.loads(config_path.read_text(encoding="utf-8"))
+              runtime = config.get("jupyter-config-data", {})
+              entries = runtime.get("federated_extensions", [])
+              for entry in entries:
+                  if entry.get("name") == "@sraddhancs/python-lab-auth":
+                      matches.append((config_path, entry))
+
+          assert matches, (
+              "SRADDHAN CS authentication extension is not registered in any generated "
+              "JupyterLite jupyter-lite.json. See the preceding config and extension diagnostics."
+          )
+
+          verified = False
+          for config_path, entry in matches:
+              extension = Path(entry["extension"].removeprefix("./"))
+              load = Path(entry["load"])
+              candidates = [
+                  output / extension / load,
+                  config_path.parent / extension / load,
+              ]
+              for remote_entry in candidates:
+                  if remote_entry.is_file():
+                      print(f"Verified registration in: {config_path}")
+                      print(f"Verified bundled entry point: {remote_entry}")
+                      verified = True
+                      break
+          assert verified, "Extension is registered but its remoteEntry bundle is missing."
           PY
 
       - name: Save build artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: sraddhan-python-lab
           path: python-lab/_output/
+          if-no-files-found: warn
+
