@@ -1,0 +1,8 @@
+{
+  "name": "sraddhan-python-lab-cloud-sync",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
