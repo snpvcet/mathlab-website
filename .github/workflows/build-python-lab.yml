@@ -31,10 +31,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r python-lab/requirements.txt
 
+      - name: Prepare notebook directory
+        run: mkdir -p python-lab/content
+
       - name: Build Python Laboratory
         working-directory: python-lab
-        run: |
-          jupyter lite build --output-dir _output
+        run: jupyter lite build --output-dir _output
 
       - name: Save build artifact
         uses: actions/upload-artifact@v4
