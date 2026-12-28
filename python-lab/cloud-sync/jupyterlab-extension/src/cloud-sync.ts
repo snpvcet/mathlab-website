@@ -1,7 +1,7 @@
 import { JupyterFrontEnd, JupyterFrontEndPlugin } from '@jupyterlab/application';
 import { ICommandPalette } from '@jupyterlab/apputils';
 import { Contents } from '@jupyterlab/services';
-import type { IStudentSession } from './student-session-token';
+import { IStudentSession } from './student-session-token';
 
 const SUPABASE_URL = 'https://qcdupdeduabzwnpukhaj.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TUj7Rsxjywqlg1MFiBYfpA_RuTH_aq0';
