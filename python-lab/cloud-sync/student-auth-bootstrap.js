@@ -139,32 +139,74 @@
     }
   });
 
-  // JupyterLite reads jupyter-lite.json through window.fetch in config-utils.js.
-  // Patch its three browser-persistent namespaces before that config is consumed.
+  // JupyterLite 0.9 loads both jupyter-lite.json and the current app's
+  // index.html while composing configuration. Rewrite BOTH responses after
+  // the Supabase identity has been verified, so the per-user names win in the
+  // final merged configuration before JupyterLab initializes.
+  let namespacePrepared = false;
+
+  function applyStudentNamespace(config) {
+    if (!context?.userId) throw new Error("No verified student identity for storage isolation.");
+    const suffix = context.userId;
+    const data = config["jupyter-config-data"] || (config["jupyter-config-data"] = {});
+    data.contentsStorageName = "SRADDHAN CS Contents - " + suffix;
+    data.workspacesStorageName = "SRADDHAN CS Workspaces - " + suffix;
+    data.settingsStorageName = "SRADDHAN CS Settings - " + suffix;
+    return config;
+  }
+
+  window.__SRADDHAN_PREPARE_STORAGE__ = async () => {
+    if (!context?.userId) throw new Error("Student identity is not verified.");
+    namespacePrepared = true;
+    console.info("SRADDHAN CS: per-student JupyterLite storage namespace prepared.");
+    return true;
+  };
+
   window.fetch = async (input, init) => {
     const response = await nativeFetch(input, init);
-    const rawUrl = typeof input === "string" ? input : input instanceof Request ? input.url : String(input);
-    if (!context || !/\/jupyter-lite\.json(?:[?#].*)?$/.test(new URL(rawUrl, location.href).pathname + new URL(rawUrl, location.href).search)) {
-      return response;
-    }
+    if (!namespacePrepared || !context?.userId) return response;
+
+    const rawUrl = typeof input === "string"
+      ? input
+      : input instanceof Request
+        ? input.url
+        : String(input);
+    const url = new URL(rawUrl, location.href);
+    const isLiteConfig = url.pathname.endsWith("/jupyter-lite.json");
+    const isLabPage = /\/lab\/(?:index\.html)?$/.test(url.pathname);
+    if (!isLiteConfig && !isLabPage) return response;
+
     try {
-      const config = await response.clone().json();
-      const data = config["jupyter-config-data"] || (config["jupyter-config-data"] = {});
-      const suffix = context.userId;
-      data.contentsStorageName = "SRADDHAN CS Contents - " + suffix;
-      data.workspacesStorageName = "SRADDHAN CS Workspaces - " + suffix;
-      data.settingsStorageName = "SRADDHAN CS Settings - " + suffix;
       const headers = new Headers(response.headers);
       headers.delete("content-length");
       headers.delete("content-encoding");
       headers.delete("etag");
-      return new Response(JSON.stringify(config), {
+
+      if (isLiteConfig) {
+        const config = applyStudentNamespace(await response.clone().json());
+        return new Response(JSON.stringify(config), {
+          status: response.status,
+          statusText: response.statusText,
+          headers
+        });
+      }
+
+      const html = await response.clone().text();
+      const scriptPattern = /(<script\\b[^>]*\\bid=["']jupyter-config-data["'][^>]*>)([\\s\\S]*?)(<\\/script>)/i;
+      const match = html.match(scriptPattern);
+      if (!match) throw new Error("JupyterLite page configuration script was not found.");
+      const pageConfig = applyStudentNamespace(JSON.parse(match[2]));
+      const rewritten = html.replace(scriptPattern, (_whole, open, _body, close) =>
+        open + "\\n" + JSON.stringify(pageConfig) + "\\n    " + close
+      );
+      return new Response(rewritten, {
         status: response.status,
         statusText: response.statusText,
         headers
       });
-    } catch {
-      return response;
+    } catch (error) {
+      console.error("SRADDHAN CS: could not apply per-student storage namespace:", error);
+      throw error;
     }
   };
 
