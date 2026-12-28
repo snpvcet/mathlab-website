@@ -21,6 +21,21 @@ const supabaseClient = configured
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
   : null;
 
+/*
+ * Development-branch only: securely hand the signed-in student's access token
+ * to the Python Laboratory popup. The Lab verifies the token with Supabase
+ * before loading JupyterLite and never receives the refresh token.
+ */
+if (supabaseClient) {
+  import("./python-lab/cloud-sync/portal-auth-bridge.js")
+    .then(({ installPythonLabAuthBridge }) => {
+      installPythonLabAuthBridge({ supabaseClient });
+    })
+    .catch(error => {
+      console.error("SRADDHAN CS Python Laboratory bridge could not start:", error);
+    });
+}
+
 const $ = id => document.getElementById(id);
 
 
