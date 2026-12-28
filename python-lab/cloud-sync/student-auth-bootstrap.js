@@ -14,24 +14,32 @@
   let expiryTimer = null;
 
   function showGate(message) {
-    document.body.innerHTML = "";
-    const panel = document.createElement("main");
-    panel.style.cssText = "max-width:640px;margin:12vh auto;padding:32px;font:16px/1.6 system-ui;color:#102a43;background:#f3f8fc;border:1px solid #c7d9e8;border-radius:16px";
-    const heading = document.createElement("h1");
-    heading.textContent = "SRADDHAN CS Python Laboratory";
-    const detail = document.createElement("p");
-    detail.textContent = message;
-    const hint = document.createElement("p");
-    hint.textContent = "Return to the SRADDHAN CS portal, sign in, and open the Python Laboratory again.";
-    panel.append(heading, detail, hint);
-    document.body.append(panel);
+    const render = () => {
+      document.body.innerHTML = "";
+      const panel = document.createElement("main");
+      panel.style.cssText = "max-width:640px;margin:12vh auto;padding:32px;font:16px/1.6 system-ui;color:#102a43;background:#f3f8fc;border:1px solid #c7d9e8;border-radius:16px";
+      const heading = document.createElement("h1");
+      heading.textContent = "SRADDHAN CS Python Laboratory";
+      const detail = document.createElement("p");
+      detail.textContent = message;
+      const hint = document.createElement("p");
+      hint.textContent = "Return to the SRADDHAN CS portal, sign in, and open the Python Laboratory again.";
+      panel.append(heading, detail, hint);
+      document.body.append(panel);
+    };
+    if (document.body) render();
+    else document.addEventListener("DOMContentLoaded", render, { once: true });
   }
 
   function lock(message) {
     context = null;
     window.__SRADDHAN_AUTH_CONTEXT__ = null;
     if (expiryTimer !== null) window.clearTimeout(expiryTimer);
-    showGate(message || "Your student session has ended. The active workspace has been locked.");
+    // A full document reload terminates the active JupyterLab UI and its
+    // Pyodide workers. The locked query prevents automatic re-authentication.
+    const lockedUrl = new URL("/lab/", LAB_ORIGIN);
+    lockedUrl.searchParams.set("locked", "1");
+    window.location.replace(lockedUrl.href);
   }
 
   async function verifyToken(accessToken, expiresAt) {
@@ -158,6 +166,10 @@
 
   window.__SRADDHAN_AUTH_READY__ = (async () => {
     try {
+      if (new URLSearchParams(window.location.search).get("locked") === "1") {
+        showGate("This laboratory session was closed. Reopen it from the SRADDHAN CS portal.");
+        throw new Error("Student workspace is locked.");
+      }
       const handoff = await requestPortalToken();
       const verified = await verifyToken(handoff.accessToken, handoff.expiresAt);
       setContext(verified);
