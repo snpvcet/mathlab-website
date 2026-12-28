@@ -85,6 +85,7 @@ export function installPythonLabAuthBridge({ supabaseClient }) {
         openedLabs.delete(labWindow);
         continue;
       }
+      if (!originalUserId) continue;
       if (event === "SIGNED_OUT" || !session?.user?.id || session.user.id !== originalUserId) {
         send(labWindow, { type: "SRADDHAN_PYLAB_LOCK" });
       } else if (event === "TOKEN_REFRESHED" || event === "USER_UPDATED") {
