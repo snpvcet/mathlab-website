@@ -5,8 +5,8 @@
  * browser stores by the verified Auth user UUID.
  */
 (() => {
-  const PORTAL_ORIGIN = "https://mathlab-website.pages.dev";
-  const LAB_ORIGIN = "https://sraddhan-python-lab.snpvcet.workers.dev";
+  const PORTAL_ORIGIN = "https://python-lab-cloud-sync.mathlab-website.pages.dev";
+  const LAB_ORIGIN = "https://sraddhan-python-lab-staging.snpvcet.workers.dev";
   const SUPABASE_URL = "https://qcdupdeduabzwnpukhaj.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_TUj7Rsxjywqlg1MFiBYfpA_RuTH_aq0";
   const nativeFetch = window.fetch.bind(window);
