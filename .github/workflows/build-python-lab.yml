@@ -80,6 +80,32 @@ jobs:
         working-directory: python-lab
         run: jupyter lite build --output-dir _output
 
+      - name: Install pre-boot student isolation gate
+        run: |
+          cp python-lab/cloud-sync/student-auth-bootstrap.js python-lab/_output/student-auth-bootstrap.js
+          python - <<'PY'
+          from pathlib import Path
+
+          index = Path("python-lab/_output/lab/index.html")
+          html = index.read_text(encoding="utf-8")
+          bootstrap_tag = '<script src="../student-auth-bootstrap.js"></script>'
+          if bootstrap_tag not in html:
+              anchor = '<script id="jupyter-config-data"'
+              if anchor not in html:
+                  raise SystemExit("JupyterLite config script not found in lab/index.html")
+              html = html.replace(anchor, bootstrap_tag + "\\n    " + anchor, 1)
+
+          import_anchor = "await import("
+          if "await window.__SRADDHAN_AUTH_READY__;" not in html:
+              if import_anchor not in html:
+                  raise SystemExit("JupyterLite config-utils import not found in lab/index.html")
+              html = html.replace(import_anchor, "await window.__SRADDHAN_AUTH_READY__;\\n        await import(", 1)
+
+          index.write_text(html, encoding="utf-8")
+          print("Installed student auth gate before JupyterLite config initialization.")
+          PY
+          grep -n "student-auth-bootstrap\\|__SRADDHAN_AUTH_READY__" python-lab/_output/lab/index.html
+
       - name: Inspect generated JupyterLite extension configuration
         if: always()
         run: |
