@@ -22,7 +22,7 @@ export function installPythonLabAuthBridge({ supabaseClient }) {
   document.addEventListener("click", async (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const link = target.closest('a[href*="sraddhan-python-lab.snpvcet.workers.dev"]');
+    const link = target.closest('a[href*="sraddhan-python-lab-staging.snpvcet.workers.dev"]');
     if (!link) return;
 
     const targetUrl = new URL(link.href, window.location.href);
