@@ -192,12 +192,12 @@
       }
 
       const html = await response.clone().text();
-      const scriptPattern = /(<script\\b[^>]*\\bid=["']jupyter-config-data["'][^>]*>)([\\s\\S]*?)(<\\/script>)/i;
+      const scriptPattern = /(<script\b[^>]*\bid=["']jupyter-config-data["'][^>]*>)([\s\S]*?)(<\/script>)/i;
       const match = html.match(scriptPattern);
       if (!match) throw new Error("JupyterLite page configuration script was not found.");
       const pageConfig = applyStudentNamespace(JSON.parse(match[2]));
       const rewritten = html.replace(scriptPattern, (_whole, open, _body, close) =>
-        open + "\\n" + JSON.stringify(pageConfig) + "\\n    " + close
+        open + "\n" + JSON.stringify(pageConfig) + "\n    " + close
       );
       return new Response(rewritten, {
         status: response.status,
