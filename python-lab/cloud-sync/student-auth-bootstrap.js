@@ -154,10 +154,14 @@
       data.contentsStorageName = "SRADDHAN CS Contents - " + suffix;
       data.workspacesStorageName = "SRADDHAN CS Workspaces - " + suffix;
       data.settingsStorageName = "SRADDHAN CS Settings - " + suffix;
+      const headers = new Headers(response.headers);
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      headers.delete("etag");
       return new Response(JSON.stringify(config), {
         status: response.status,
         statusText: response.statusText,
-        headers: response.headers
+        headers
       });
     } catch {
       return response;
