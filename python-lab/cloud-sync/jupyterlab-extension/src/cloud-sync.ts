@@ -1,29 +1,38 @@
 import { JupyterFrontEnd, JupyterFrontEndPlugin } from '@jupyterlab/application';
 import { ICommandPalette } from '@jupyterlab/apputils';
 import { Contents } from '@jupyterlab/services';
-import { createClient, SupabaseClient } from '@supabase/supabase-js';
-import { IStudentSession } from './index';
+import type { IStudentSession } from './student-session-token';
 
 const SUPABASE_URL = 'https://qcdupdeduabzwnpukhaj.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_TUj7Rsxjywqlg1MFiBYfpA_RuTH_aq0';
 const WORKSPACE_BUCKET = 'python-student-workspaces';
 
-function makeClient(session: IStudentSession): SupabaseClient {
-  return createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false
-    },
-    global: {
-      fetch: (input: RequestInfo | URL, init?: RequestInit) => {
-        const headers = new Headers(init?.headers);
-        headers.set('apikey', SUPABASE_PUBLISHABLE_KEY);
-        headers.set('Authorization', `Bearer ${session.getAccessToken()}`);
-        return fetch(input, { ...init, headers, credentials: 'omit' });
-      }
-    }
+function storageRequest(session: IStudentSession, endpoint: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  headers.set('apikey', SUPABASE_PUBLISHABLE_KEY);
+  headers.set('Authorization', `Bearer ${session.getAccessToken()}`);
+  if (init.body && !(init.body instanceof Blob) && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  return fetch(`${SUPABASE_URL}/storage/v1${endpoint}`, {
+    ...init,
+    headers,
+    credentials: 'omit',
+    cache: 'no-store'
   });
+}
+
+async function storageJson<T>(session: IStudentSession, endpoint: string, init: RequestInit = {}): Promise<T> {
+  const response = await storageRequest(session, endpoint, init);
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Private workspace storage failed (${response.status}): ${detail.slice(0, 500)}`);
+  }
+  return (await response.json()) as T;
+}
+
+function objectPath(path: string): string {
+  return path.split('/').map(encodeURIComponent).join('/');
 }
 
 function safePath(path: string): string {
@@ -50,7 +59,7 @@ function encodeFile(model: Contents.IModel): { body: Blob; contentType: string }
 }
 
 async function uploadOne(
-  client: SupabaseClient,
+  session: IStudentSession,
   userId: string,
   contents: Contents.IManager,
   path: string
@@ -60,36 +69,52 @@ async function uploadOne(
   if (model.type === 'directory') return;
   const { body, contentType } = encodeFile(model);
   const remotePath = `${userId}/${localPath}`;
-  const { error } = await client.storage.from(WORKSPACE_BUCKET).upload(remotePath, body, {
-    upsert: true,
-    contentType,
-    cacheControl: '0'
+  const response = await storageRequest(session, `/object/${WORKSPACE_BUCKET}/${objectPath(remotePath)}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': contentType,
+      'x-upsert': 'true',
+      'cache-control': 'max-age=0'
+    },
+    body
   });
-  if (error) throw error;
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Workspace upload failed (${response.status}): ${detail.slice(0, 500)}`);
+  }
 }
 
-async function deleteOne(client: SupabaseClient, userId: string, path: string): Promise<void> {
+async function deleteOne(session: IStudentSession, userId: string, path: string): Promise<void> {
   const remotePath = `${userId}/${safePath(path)}`;
-  const { error } = await client.storage.from(WORKSPACE_BUCKET).remove([remotePath]);
-  if (error) throw error;
+  await storageJson(session, `/object/${WORKSPACE_BUCKET}`, {
+    method: 'DELETE',
+    body: JSON.stringify({ prefixes: [remotePath] })
+  });
 }
 
 async function listRemoteFiles(
-  client: SupabaseClient,
+  session: IStudentSession,
   prefix: string,
   collected: string[] = []
 ): Promise<string[]> {
-  const { data, error } = await client.storage.from(WORKSPACE_BUCKET).list(prefix, {
-    limit: 1000,
-    offset: 0,
-    sortBy: { column: 'name', order: 'asc' }
-  });
-  if (error) throw error;
+  const data = await storageJson<Array<{ name: string; id: string | null }>>(
+    session,
+    `/object/list/${WORKSPACE_BUCKET}`,
+    {
+      method: 'POST',
+      body: JSON.stringify({
+        prefix,
+        limit: 1000,
+        offset: 0,
+        sortBy: { column: 'name', order: 'asc' }
+      })
+    }
+  );
   for (const item of data ?? []) {
     if (!item.name || item.name === '.' || item.name === '..') continue;
     const fullPath = prefix ? `${prefix}/${item.name}` : item.name;
     if (item.id === null) {
-      await listRemoteFiles(client, fullPath, collected);
+      await listRemoteFiles(session, fullPath, collected);
     } else {
       collected.push(fullPath);
     }
@@ -110,7 +135,7 @@ async function ensureLocalDirectory(contents: Contents.IManager, path: string): 
 }
 
 async function restoreOne(
-  client: SupabaseClient,
+  session: IStudentSession,
   contents: Contents.IManager,
   remotePath: string
 ): Promise<boolean> {
@@ -128,8 +153,15 @@ async function restoreOne(
   const parent = localPath.includes('/') ? localPath.slice(0, localPath.lastIndexOf('/')) : '';
   await ensureLocalDirectory(contents, parent);
 
-  const { data: blob, error } = await client.storage.from(WORKSPACE_BUCKET).download(remotePath);
-  if (error) throw error;
+  const response = await storageRequest(
+    session,
+    `/object/authenticated/${WORKSPACE_BUCKET}/${objectPath(remotePath)}`
+  );
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`Workspace download failed (${response.status}): ${detail.slice(0, 500)}`);
+  }
+  const blob = await response.blob();
   const extension = localPath.toLowerCase().split('.').pop() || '';
   if (extension === 'ipynb') {
     const notebook = JSON.parse(await blob.text());
@@ -148,20 +180,20 @@ async function restoreOne(
 }
 
 async function restoreWorkspace(
-  client: SupabaseClient,
+  session: IStudentSession,
   userId: string,
   contents: Contents.IManager
 ): Promise<number> {
-  const remotePaths = await listRemoteFiles(client, userId);
+  const remotePaths = await listRemoteFiles(session, userId);
   let restored = 0;
   for (const path of remotePaths) {
-    if (await restoreOne(client, contents, path)) restored++;
+    if (await restoreOne(session, contents, path)) restored++;
   }
   return restored;
 }
 
 async function backupWorkspace(
-  client: SupabaseClient,
+  session: IStudentSession,
   userId: string,
   contents: Contents.IManager
 ): Promise<number> {
@@ -174,7 +206,7 @@ async function backupWorkspace(
       const child = directory ? `${directory}/${item.name}` : item.name;
       if (item.type === 'directory') await visit(child);
       else {
-        await uploadOne(client, userId, contents, child);
+        await uploadOne(session, userId, contents, child);
         uploaded++;
       }
     }
@@ -197,7 +229,6 @@ const plugin: JupyterFrontEndPlugin<void> = {
       return;
     }
 
-    const client = makeClient(session);
     const contents = app.serviceManager.contents;
     let restoring = true;
     const pending = new Map<string, ReturnType<typeof setTimeout>>();
@@ -208,7 +239,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
     app.commands.addCommand(backupCommand, {
       label: 'SRADDHAN CS: Back up my Python Lab to private cloud storage',
       execute: async () => {
-        const count = await backupWorkspace(client, session.userId!, contents);
+        const count = await backupWorkspace(session, session.userId!, contents);
         console.info(`SRADDHAN CS: backed up ${count} workspace files.`);
         return count;
       }
@@ -219,7 +250,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
       execute: async () => {
         restoring = true;
         try {
-          const count = await restoreWorkspace(client, session.userId!, contents);
+          const count = await restoreWorkspace(session, session.userId!, contents);
           console.info(`SRADDHAN CS: restored ${count} missing workspace files.`);
           return count;
         } finally {
@@ -233,7 +264,7 @@ const plugin: JupyterFrontEndPlugin<void> = {
 
     try {
       await app.restored;
-      const count = await restoreWorkspace(client, session.userId, contents);
+      const count = await restoreWorkspace(session, session.userId, contents);
       console.info(`SRADDHAN CS: restored ${count} missing files from private cloud backup.`);
     } catch (error) {
       console.warn('SRADDHAN CS cloud restore did not complete:', error);
@@ -251,12 +282,12 @@ const plugin: JupyterFrontEndPlugin<void> = {
         pending.delete(path);
         try {
           if (change.type === 'delete') {
-            await deleteOne(client, session.userId!, path);
+            await deleteOne(session, session.userId!, path);
           } else if (change.type === 'rename') {
-            if (change.oldValue?.path) await deleteOne(client, session.userId!, change.oldValue.path);
-            if (change.newValue?.path) await uploadOne(client, session.userId!, contents, change.newValue.path);
+            if (change.oldValue?.path) await deleteOne(session, session.userId!, change.oldValue.path);
+            if (change.newValue?.path) await uploadOne(session, session.userId!, contents, change.newValue.path);
           } else if (change.type === 'new' || change.type === 'save') {
-            await uploadOne(client, session.userId!, contents, path);
+            await uploadOne(session, session.userId!, contents, path);
           }
         } catch (error) {
           console.warn(`SRADDHAN CS cloud backup failed for ${path}:`, error);
