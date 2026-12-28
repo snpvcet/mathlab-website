@@ -34,6 +34,9 @@ export function installPythonLabAuthBridge({ supabaseClient }) {
       window.alert("Please allow pop-ups for SRADDHAN CS to open the Python Laboratory.");
       return;
     }
+    // Register the popup before awaiting Supabase so its first auth request
+    // cannot race ahead of the parent-window allow-list.
+    openedLabs.set(labWindow, null);
 
     const { data, error } = await supabaseClient.auth.getSession();
     const session = data?.session;
