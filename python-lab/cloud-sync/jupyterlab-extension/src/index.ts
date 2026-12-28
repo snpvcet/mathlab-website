@@ -1,5 +1,6 @@
 import { JupyterFrontEnd, JupyterFrontEndPlugin } from '@jupyterlab/application';
-import { Token } from '@lumino/coreutils';
+import { IStudentSession, type IStudentSession as IStudentSessionType } from './student-session-token';
+import cloudSyncPlugin from './cloud-sync';
 
 interface ISraddhanAuthContext {
   readonly userId: string;
@@ -14,22 +15,14 @@ declare global {
   }
 }
 
-export interface IStudentSession {
-  readonly authenticated: boolean;
-  readonly userId: string | null;
-  readonly expiresAt: number | null;
-  getAccessToken(): string;
-}
+export { IStudentSession };
+export type { IStudentSessionType as IStudentSession };
 
-export const IStudentSession = new Token<IStudentSession>(
-  '@sraddhancs/python-lab-auth:IStudentSession'
-);
-
-const plugin: JupyterFrontEndPlugin<IStudentSession> = {
+const plugin: JupyterFrontEndPlugin<IStudentSessionType> = {
   id: '@sraddhancs/python-lab-auth:plugin',
   autoStart: true,
   provides: IStudentSession,
-  activate: async (_app: JupyterFrontEnd): Promise<IStudentSession> => {
+  activate: async (_app: JupyterFrontEnd): Promise<IStudentSessionType> => {
     try {
       if (!window.__SRADDHAN_AUTH_READY__) {
         throw new Error('The SRADDHAN CS sign-in gate did not start. Reopen the Lab from the portal.');
@@ -69,4 +62,4 @@ const plugin: JupyterFrontEndPlugin<IStudentSession> = {
   }
 };
 
-export default plugin;
+export default [plugin, cloudSyncPlugin];
