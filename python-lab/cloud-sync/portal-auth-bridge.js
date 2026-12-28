@@ -3,7 +3,7 @@
  * Development branch only. The portal must explicitly load this module.
  */
 export function installPythonLabAuthBridge({ supabaseClient }) {
-  const LAB_ORIGIN = "https://sraddhan-python-lab.snpvcet.workers.dev";
+  const LAB_ORIGIN = "https://sraddhan-python-lab-staging.snpvcet.workers.dev";
   const openedLabs = new Map();
 
   if (!supabaseClient?.auth?.getSession || !supabaseClient?.auth?.onAuthStateChange) {
