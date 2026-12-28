@@ -100,7 +100,7 @@ jobs:
           if "await window.__SRADDHAN_AUTH_READY__;" not in html:
               if import_anchor not in html:
                   raise SystemExit("JupyterLite config-utils import not found in lab/index.html")
-              html = html.replace(import_anchor, "await window.__SRADDHAN_AUTH_READY__;\\n        await window.__SRADDHAN_PREPARE_STORAGE__();\\n        await import(", 1)
+              html = html.replace(import_anchor, "await window.__SRADDHAN_AUTH_READY__;\n        await window.__SRADDHAN_PREPARE_STORAGE__();\n        await import(", 1)
 
           index.write_text(html, encoding="utf-8")
           print("Installed student auth gate before JupyterLite config initialization.")
