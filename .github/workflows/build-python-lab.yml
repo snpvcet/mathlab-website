@@ -168,3 +168,13 @@ jobs:
           name: sraddhan-python-lab
           path: python-lab/_output/
           if-no-files-found: warn
+
+      - name: Deploy staging Worker
+        if: github.ref == 'refs/heads/python-lab-cloud-sync' && vars.ENABLE_STAGING_DEPLOY == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || (echo "Missing CLOUDFLARE_API_TOKEN secret" && exit 1)
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || (echo "Missing CLOUDFLARE_ACCOUNT_ID secret" && exit 1)
+          npx --yes wrangler@4 deploy --assets ./python-lab/_output --name sraddhan-python-lab-staging --compatibility-date=2026-12-28
