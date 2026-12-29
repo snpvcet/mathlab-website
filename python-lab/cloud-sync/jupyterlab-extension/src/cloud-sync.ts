@@ -84,14 +84,6 @@ async function uploadOne(
   }
 }
 
-async function deleteOne(session: IStudentSession, userId: string, path: string): Promise<void> {
-  const remotePath = `${userId}/${safePath(path)}`;
-  await storageJson(session, `/object/${WORKSPACE_BUCKET}`, {
-    method: 'DELETE',
-    body: JSON.stringify({ prefixes: [remotePath] })
-  });
-}
-
 async function listRemoteFiles(
   session: IStudentSession,
   prefix: string,
@@ -230,9 +222,6 @@ const plugin: JupyterFrontEndPlugin<void> = {
     }
 
     const contents = app.serviceManager.contents;
-    let restoring = true;
-    const pending = new Map<string, ReturnType<typeof setTimeout>>();
-
     const backupCommand = 'sraddhancs:backup-private-workspace';
     const restoreCommand = 'sraddhancs:restore-private-workspace';
 
@@ -248,57 +237,18 @@ const plugin: JupyterFrontEndPlugin<void> = {
     app.commands.addCommand(restoreCommand, {
       label: 'SRADDHAN CS: Restore missing files from my private cloud backup',
       execute: async () => {
-        restoring = true;
-        try {
-          const count = await restoreWorkspace(session, session.userId!, contents);
-          console.info(`SRADDHAN CS: restored ${count} missing workspace files.`);
-          return count;
-        } finally {
-          restoring = false;
-        }
+        const count = await restoreWorkspace(session, session.userId!, contents);
+        console.info(`SRADDHAN CS: restored ${count} missing workspace files.`);
+        return count;
       }
     });
 
     palette.addItem({ command: backupCommand, category: 'SRADDHAN CS' });
     palette.addItem({ command: restoreCommand, category: 'SRADDHAN CS' });
 
-    // Do not block JupyterLab plugin activation on app.restored.
-    // Waiting here can deadlock startup because the application restoration
-    // may itself depend on plugin activation completing.
-    void app.restored
-      .then(async () => {
-        const count = await restoreWorkspace(session, session.userId!, contents);
-        console.info(`SRADDHAN CS: restored ${count} missing files from private cloud backup.`);
-      })
-      .catch((error) => {
-        console.warn('SRADDHAN CS cloud restore did not complete:', error);
-      })
-      .finally(() => {
-        restoring = false;
-      });
+    // Local browser storage is the primary workspace.
+    // Cloud backup and restore run only when the student selects the commands.
 
-    contents.fileChanged.connect((_sender, change) => {
-      if (restoring) return;
-      const path = change.newValue?.path || change.oldValue?.path;
-      if (!path || path.startsWith('.')) return;
-      const prior = pending.get(path);
-      if (prior) clearTimeout(prior);
-      pending.set(path, setTimeout(async () => {
-        pending.delete(path);
-        try {
-          if (change.type === 'delete') {
-            await deleteOne(session, session.userId!, path);
-          } else if (change.type === 'rename') {
-            if (change.oldValue?.path) await deleteOne(session, session.userId!, change.oldValue.path);
-            if (change.newValue?.path) await uploadOne(session, session.userId!, contents, change.newValue.path);
-          } else if (change.type === 'new' || change.type === 'save') {
-            await uploadOne(session, session.userId!, contents, path);
-          }
-        } catch (error) {
-          console.warn(`SRADDHAN CS cloud backup failed for ${path}:`, error);
-        }
-      }, 700));
-    });
 
     console.info('SRADDHAN CS private per-student cloud backup is active.');
   }
