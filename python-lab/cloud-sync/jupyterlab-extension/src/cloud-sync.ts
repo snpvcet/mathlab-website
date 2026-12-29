@@ -262,15 +262,20 @@ const plugin: JupyterFrontEndPlugin<void> = {
     palette.addItem({ command: backupCommand, category: 'SRADDHAN CS' });
     palette.addItem({ command: restoreCommand, category: 'SRADDHAN CS' });
 
-    try {
-      await app.restored;
-      const count = await restoreWorkspace(session, session.userId, contents);
-      console.info(`SRADDHAN CS: restored ${count} missing files from private cloud backup.`);
-    } catch (error) {
-      console.warn('SRADDHAN CS cloud restore did not complete:', error);
-    } finally {
-      restoring = false;
-    }
+    // Do not block JupyterLab plugin activation on app.restored.
+    // Waiting here can deadlock startup because the application restoration
+    // may itself depend on plugin activation completing.
+    void app.restored
+      .then(async () => {
+        const count = await restoreWorkspace(session, session.userId!, contents);
+        console.info(`SRADDHAN CS: restored ${count} missing files from private cloud backup.`);
+      })
+      .catch((error) => {
+        console.warn('SRADDHAN CS cloud restore did not complete:', error);
+      })
+      .finally(() => {
+        restoring = false;
+      });
 
     contents.fileChanged.connect((_sender, change) => {
       if (restoring) return;
